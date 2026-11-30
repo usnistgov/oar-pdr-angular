@@ -1,5 +1,8 @@
 <!-- Edit Control button bar -->
-<div class="control-wrapper science-theme-background" *ngIf="editMode != EDIT_MODES.VIEWONLY_MODE" [ngStyle]="{ 'background-image': 'url(' + imageURL + ')'}">
+<div 
+    class="control-wrapper science-theme-background" 
+    *ngIf="editMode != EDIT_MODES.VIEWONLY_MODE" 
+    [ngStyle]="{ 'background-image': 'url(' + imageURL + ')'}">
 
     <div class="current-mode">
         <div *ngIf="screenWidth > screenSizeBreakPoint && editMode != EDIT_MODES.DONE_MODE">
@@ -19,6 +22,7 @@
                     title="Show message"></i> -->
 
                 <fa-icon 
+                    *ngIf="!isEditMode"
                     id="ec-info-btn-sm" 
                     [icon]="faCircleInfo" 
                     (click)="toogleMessage()"
@@ -174,7 +178,7 @@
             class="btn btn-labeled" 
             (click)="onEdit()" 
             id="ec-edit-btn" 
-            [disabled]="!readyEdit || !editEnable">
+            [disabled]="!readyEdit && !enableReviseRecord">
 
             <fa-icon [icon]="faPencil"></fa-icon>
             {{editBtnLabel}}
@@ -188,7 +192,7 @@
             class="btn btn-labeled" 
             (click)="onEdit()" 
             id="ec-edit-btn-sm"
-            [disabled]="!readyEdit || !editEnable">
+            [disabled]="!readyEdit && !enableReviseRecord">
 
             <fa-icon [icon]="faPencil"></fa-icon>
         </button>

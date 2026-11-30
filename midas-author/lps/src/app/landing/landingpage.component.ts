@@ -1111,18 +1111,12 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
             this.mdupdsvc.isAuthorized(this.reqId).subscribe((result) => {
                 this.globalService.setAuthorized(result);
                 if (result) {
-                    if (this.mdupdsvc.editState) {
+                    if (this.mdupdsvc.isEditState) {
                         if (this.mdupdsvc.published) {
                             // Check revision mode
                             this.edstatsvc.setRecState(
                                 this.recStates.PUBLISHED,
                             );
-                            this.edstatsvc.setEditMode(
-                                this.EDIT_MODES.PREVIEW_MODE,
-                            );
-                        } else if (this.mdupdsvc.revision) {
-                            this.edstatsvc.setRecState(this.recStates.REVISE);
-                            // this.edstatsvc.setReviseType(this.arrRevisionTypes[0]["type"]);
                             this.edstatsvc.setEditMode(
                                 this.EDIT_MODES.PREVIEW_MODE,
                             );

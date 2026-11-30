@@ -77,11 +77,6 @@ export class MetadataUpdateService {
      * or there is a published date and published date is newer than submitted date
      * (submitted date should always exist if there is a published date).
      */
-    get revision() {
-        return (
-            this._recStatus.state == "revision"
-        );
-    }
 
     /**
      * Consider this record is currently submitted if:
@@ -117,9 +112,17 @@ export class MetadataUpdateService {
     }
 
     /**
+     * Revise mode: state = 'edit' and action = 'revise'
+     */
+    get revise() {
+        return (
+            this._recStatus.state == "edit" && this._recStatus.action == 'revise'
+        )
+    }
+    /**
      * Check if record state is 'edit'.
      */
-    get editState() {
+    get isEditState() {
         return this._recStatus.state == "edit";
     }
 
@@ -1182,7 +1185,8 @@ export class MetadataUpdateService {
             return of({});
         }
         return this.dapUpdtSvc.submit(action, option).pipe(
-            tap((status) => {
+            tap((rec: any) => {
+                this._recStatus = rec.status;
                 //Do nothing to the return message for now. Just proceed.
             }),
             catchError((err) => {
