@@ -15,8 +15,8 @@
                 <fa-icon [icon]="faTimes"></fa-icon>
             </span>
             {{currentMode}}
-            <span *ngIf="!mdupdsvc.editState" class="splitter1"> | </span>
-            <span *ngIf="!mdupdsvc.editState" id="submitted">
+            <span *ngIf="!mdupdsvc.isEditState" class="splitter1"> | </span>
+            <span *ngIf="!mdupdsvc.isEditState" id="submitted">
                 {{stateForDisplay}}
                 <!-- <i class="fas fa-info-circle" id="ec-info-btn-sm" (click)="toogleMessage()" data-toggle="tooltip"
                     title="Show message"></i> -->
