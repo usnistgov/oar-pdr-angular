@@ -59,10 +59,14 @@ export class MetadataUpdateService {
         new BehaviorSubject<string>("");
     suggestions: ReviewResponse = {} as ReviewResponse;
     private _recStatus: AnyObj = {};
+    private _recStatusCopy: AnyObj = {};
     get recStatus() {
         return this._recStatus;
     }
 
+    public resetStatusFromCopy() {
+        this._recStatus = this._recStatusCopy;
+    }
     /**
      * Consider this is a published record if:
      * state = 'published'
@@ -116,8 +120,9 @@ export class MetadataUpdateService {
      */
     get revise() {
         return (
-            this._recStatus.state == "edit" && this._recStatus.action == 'revise'
-        )
+            this._recStatus.state == "edit" &&
+            this._recStatus.action == "revise"
+        );
     }
     /**
      * Check if record state is 'edit'.
@@ -270,7 +275,7 @@ export class MetadataUpdateService {
                                 this.checkUpdatedFields(data as NerdmRes);
                             }),
                             map(() => canedit),
-                        );                     
+                        );
                     }),
                 ),
             ),
@@ -1186,8 +1191,7 @@ export class MetadataUpdateService {
         }
         return this.dapUpdtSvc.submit(action, option).pipe(
             tap((rec: any) => {
-                this._recStatus = rec.status;
-                //Do nothing to the return message for now. Just proceed.
+                this._recStatusCopy = rec.status;
             }),
             catchError((err) => {
                 this.showError(

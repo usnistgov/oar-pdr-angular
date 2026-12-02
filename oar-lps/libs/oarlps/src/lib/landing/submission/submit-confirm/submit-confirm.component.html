@@ -10,8 +10,7 @@
                 <fa-icon 
                     [icon]="faCircleXmark" 
                     class="btn-icon"
-                    (click)="processCommand('getHelp')" 
-                    aria-hidden="true"></fa-icon>
+                    (click)="processCommand('getHelp')"></fa-icon>
             }
             <div [@slideToggle]="showHelp ? 'visible' : 'hidden'" class="sliding-div"
                 [ngStyle]="{'max-height':maxHeight + 'px'}">

@@ -595,6 +595,7 @@ export class EditControlComponent implements OnInit, OnChanges {
                                     this.setEditMode(this.EDIT_MODES.EDIT_MODE);
                                     this.edstatsvc.setShowLPContent(true);
                                     this.revisionStarted = true;
+                                    this.mdupdsvc.resetStatusFromCopy();
                                     this.startEditing();
                                 } else {
                                     console.log("User changed mind.");
@@ -766,7 +767,7 @@ export class EditControlComponent implements OnInit, OnChanges {
      * Open submit confirmation dialog
      */
     openSubmitConfirmDialog() {
-        let ngbModalOptions: NgbModalOptions = {
+         let ngbModalOptions: NgbModalOptions = {
             backdrop: "static",
             keyboard: false,
             windowClass: "modal-small",
@@ -777,6 +778,7 @@ export class EditControlComponent implements OnInit, OnChanges {
             SubmitConfirmComponent,
             ngbModalOptions,
         );
+
         this.modalRef.componentInstance.submitResponse = this.submitResponse;
         this.modalRef.componentInstance.returnValue.subscribe(
             (submit) => {
@@ -834,7 +836,7 @@ export class EditControlComponent implements OnInit, OnChanges {
             // Finalizing
             this.mdupdsvc
                 .submit("finalize", { message: "preparing for submission" })
-                .subscribe((result) => {
+                .subscribe((result) => {                
                     //Finalize with no error. Then refresh Nerdm record
                     this.mdupdsvc.loadDraft(true).subscribe((result) => {
                         //Once Nerdm record refreshed. Suggestions will automatically refreshed as well
