@@ -59,10 +59,14 @@ export class MetadataUpdateService {
         new BehaviorSubject<string>("");
     suggestions: ReviewResponse = {} as ReviewResponse;
     private _recStatus: AnyObj = {};
+    private _recStatusCopy: AnyObj = {};
     get recStatus() {
         return this._recStatus;
     }
 
+    public resetStatusFromCopy() {
+        this._recStatus = this._recStatusCopy;
+    }
     /**
      * Consider this is a published record if:
      * state = 'published'
@@ -77,11 +81,6 @@ export class MetadataUpdateService {
      * or there is a published date and published date is newer than submitted date
      * (submitted date should always exist if there is a published date).
      */
-    get revision() {
-        return (
-            this._recStatus.state == "revision"
-        );
-    }
 
     /**
      * Consider this record is currently submitted if:
@@ -117,9 +116,18 @@ export class MetadataUpdateService {
     }
 
     /**
+     * Revise mode: state = 'edit' and action = 'revise'
+     */
+    get revise() {
+        return (
+            this._recStatus.state == "edit" &&
+            this._recStatus.action == "revise"
+        );
+    }
+    /**
      * Check if record state is 'edit'.
      */
-    get editState() {
+    get isEditState() {
         return this._recStatus.state == "edit";
     }
 
@@ -229,52 +237,62 @@ export class MetadataUpdateService {
      *         this record
      * @throws Error   if a problem occurred while opening up the record
      */
+
     public startEditing(recid: string): Observable<boolean> {
         return this.dapsvc.edit(recid).pipe(
-            tap((recsvc) => {
-                recsvc.canEdit().subscribe({
-                    next: (success) => {
-                        //Do nothing
-                    },
-                    error: (err) => {
-                        throw new daperrs.NotAuthorizedError(recid, "write");
-                    }
-                })
+            switchMap((recsvc) =>
+                recsvc.canEdit().pipe(
+                    catchError((err) =>
+                        throwError(
+                            () =>
+                                new daperrs.NotAuthorizedError(recid, "write"),
+                        ),
+                    ),
+                    switchMap((canedit) => {
+                        this.dapUpdtSvc = recsvc as MIDASDAPUpdateService;
+                        const rec = this.dapUpdtSvc.getRecord();
+                        this._recStatus = rec.status;
 
-                this.dapUpdtSvc = recsvc as MIDASDAPUpdateService;
-                let rec = this.dapUpdtSvc.getRecord();
+                        if (rec.status?.modified) {
+                            this.lastUpdate = {
+                                userAttributes: {
+                                    userName: rec.status?.byWho,
+                                },
+                                _updateDate: new Date(
+                                    rec.status.modified * 1000,
+                                ).toLocaleString(),
+                            };
+                        }
 
-                this._recStatus = rec.status;
+                        if (rec.status?.byWho && this.staffsvc) {
+                            // TODO: use staff directory to look up last editor
+                        }
 
-                if (rec.status?.modified)
-                    this.lastUpdate = {
-                        userAttributes: { userName: rec.status?.byWho },
-                        _updateDate: new Date(
-                            rec.status.modified * 1000,
-                        ).toLocaleString(),
-                    };
-                if (rec.status?.byWho && this.staffsvc) {
-                    // TODO: use staff directory to look up user who made last edit
+                        // Only retrieve data when permission is granted
+                        return recsvc.getData().pipe(
+                            tap((data) => {
+                                this.cacheMetadata(data as NerdmRes);
+                                this.checkUpdatedFields(data as NerdmRes);
+                            }),
+                            map(() => canedit),
+                        );
+                    }),
+                ),
+            ),
+            tap((authorized) => {
+                if (authorized) {
+                    this._authorized = true;
+                    this.globalsvc?.setAuthorized(true);
                 }
-            }),
-            switchMap((recsvc) => {
-                return recsvc.getData();
-            }),
-            tap((data) => {
-                this.cacheMetadata(data as NerdmRes);
-                this.checkUpdatedFields(data as NerdmRes);
-            }),
-            map((data) => {
-                this._authorized = true;
-                this.globalsvc?.setAuthorized(true);
-                return true;
             }),
             catchError((err) => {
                 if (err instanceof daperrs.NotAuthorizedError) {
+                    this._authorized = false;
                     this.globalsvc?.setAuthorized(false);
                     return of(false);
                 }
-                throw err;
+
+                return throwError(() => err);
             }),
         );
     }
@@ -1172,8 +1190,8 @@ export class MetadataUpdateService {
             return of({});
         }
         return this.dapUpdtSvc.submit(action, option).pipe(
-            tap((status) => {
-                //Do nothing to the return message for now. Just proceed.
+            tap((rec: any) => {
+                this._recStatusCopy = rec.status;
             }),
             catchError((err) => {
                 this.showError(

@@ -1,5 +1,8 @@
 <!-- Edit Control button bar -->
-<div class="control-wrapper science-theme-background" *ngIf="editMode != EDIT_MODES.VIEWONLY_MODE" [ngStyle]="{ 'background-image': 'url(' + imageURL + ')'}">
+<div 
+    class="control-wrapper science-theme-background" 
+    *ngIf="editMode != EDIT_MODES.VIEWONLY_MODE" 
+    [ngStyle]="{ 'background-image': 'url(' + imageURL + ')'}">
 
     <div class="current-mode">
         <div *ngIf="screenWidth > screenSizeBreakPoint && editMode != EDIT_MODES.DONE_MODE">
@@ -12,13 +15,14 @@
                 <fa-icon [icon]="faTimes"></fa-icon>
             </span>
             {{currentMode}}
-            <span *ngIf="mdupdsvc.submitted || mdupdsvc.published" class="splitter1"> | </span>
-            <span *ngIf="mdupdsvc.submitted || mdupdsvc.published" id="submitted">
+            <span *ngIf="!mdupdsvc.isEditState" class="splitter1"> | </span>
+            <span *ngIf="!mdupdsvc.isEditState" id="submitted">
                 {{stateForDisplay}}
                 <!-- <i class="fas fa-info-circle" id="ec-info-btn-sm" (click)="toogleMessage()" data-toggle="tooltip"
                     title="Show message"></i> -->
 
                 <fa-icon 
+                    *ngIf="!isEditMode"
                     id="ec-info-btn-sm" 
                     [icon]="faCircleInfo" 
                     (click)="toogleMessage()"
@@ -170,11 +174,11 @@
             type="button" 
             pTooltip="Edit" 
             tooltipPosition="bottom" 
-            *ngIf="!mobileMode && isPreviewMode"
+            *ngIf="!mobileMode && (isPreviewMode || !isEditing)"
             class="btn btn-labeled" 
             (click)="onEdit()" 
             id="ec-edit-btn" 
-            [disabled]="!readyEdit && !readyRevise">
+            [disabled]="!readyEdit && !enableReviseRecord">
 
             <fa-icon [icon]="faPencil"></fa-icon>
             {{editBtnLabel}}
@@ -184,11 +188,11 @@
             type="button" 
             pTooltip="Edit" 
             tooltipPosition="bottom" 
-            *ngIf="mobileMode && isPreviewMode" 
+            *ngIf="mobileMode && (isPreviewMode || !isEditing)" 
             class="btn btn-labeled" 
             (click)="onEdit()" 
             id="ec-edit-btn-sm"
-            [disabled]="!readyEdit">
+            [disabled]="!readyEdit && !enableReviseRecord">
 
             <fa-icon [icon]="faPencil"></fa-icon>
         </button>
@@ -199,7 +203,7 @@
             type="button" 
             pTooltip="Preview" 
             tooltipPosition="bottom" 
-            *ngIf="!mobileMode && isEditMode"
+            *ngIf="!mobileMode && isEditing"
             class="btn btn-labeled" 
             (click)="preview()" 
             id="ec-preview-btn" 
@@ -213,7 +217,7 @@
             type="button" 
             pTooltip="Preview" 
             tooltipPosition="bottom" 
-            *ngIf="mobileMode && isEditMode" 
+            *ngIf="mobileMode && isEditing" 
             class="btn btn-labeled" 
             (click)="preview()" 
             id="ec-preview-btn-mo" 
@@ -268,12 +272,10 @@
 
 <!-- status message bar -->
  <div id="statusbar">
-        <!-- *ngIf="authorized && (editMode==EDIT_MODES.EDIT_MODE || forceDisplay)" -->
     <pdr-edit-status 
-        *ngIf="authorized && (editMode!=EDIT_MODES.VIEWONLY_MODE || forceDisplay)"
+        *ngIf="authorized && (editMode==EDIT_MODES.EDIT_MODE || forceDisplay)"
         [(mdrec)]="mdrec"></pdr-edit-status>
  </div>
-
 
 <!-- error messages go here -->
 <!-- <pdr-message [defSysErrorPrefix]="'There was a problem while editing your record.'"></pdr-message> -->
