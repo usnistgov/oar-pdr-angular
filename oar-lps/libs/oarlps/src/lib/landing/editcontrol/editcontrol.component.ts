@@ -227,11 +227,6 @@ export class EditControlComponent implements OnInit, OnChanges {
 
         this.globalService.watchAuthorized((authorized) => {
             this.authorized = authorized;
-            if (!authorized) {
-                let msg: Message = {} as Message;
-                msg.text = "You are not authorized to edit this record.";
-                this.globalService.setMessage1(msg);
-            }
         });
 
         this.globalService.watchSubmissionData((data) => {
@@ -290,7 +285,8 @@ export class EditControlComponent implements OnInit, OnChanges {
             // will do nothing and the app won't change to edit mode
             if (remoteObj.resID) {
                 this.resID = remoteObj.resID;
-                this.startEditing(remoteObj.nologin, true);
+                // this.startEditing(remoteObj.nologin, true);
+                this.startEditing();
             }
         });
 
@@ -378,7 +374,7 @@ export class EditControlComponent implements OnInit, OnChanges {
     }
 
     get enableReviseRecord() {
-        return this.isPublished;
+        return this.isPublished && this.authorized;
     }
 
     get revisionWidth() {
@@ -550,74 +546,72 @@ export class EditControlComponent implements OnInit, OnChanges {
 
         if (!this.inBrowser) return;
 
-        if (this.mdupdsvc.authorized) {
-            if (this.isPublished && !this.revisionStarted) {
-                if (!this.processing) {
-                    this.processing = true; // Prevent user from clicking the button twice
-                    //Change mouse cursor to wait:
-                    // this.renderer.setStyle(document.body, "cursor", "wait");
-                    this.renderer.addClass(document.body, "wait-cursor");
+        if (this.isPublished && !this.revisionStarted) {
+            if (!this.processing) {
+                this.processing = true; // Prevent user from clicking the button twice
+                //Change mouse cursor to wait:
+                // this.renderer.setStyle(document.body, "cursor", "wait");
+                this.renderer.addClass(document.body, "wait-cursor");
 
-                    this.mdupdsvc.submit("revise").subscribe((result) => {
-                        var message;
-                        var err: boolean = false;
+                this.mdupdsvc.submit("revise").subscribe((result) => {
+                    var message;
+                    var err: boolean = false;
 
-                        // Restore the cursor
-                        this.renderer.removeClass(document.body, "wait-cursor");
+                    // Restore the cursor
+                    this.renderer.removeClass(document.body, "wait-cursor");
 
-                        this.modalRef = this.modalService.open(
-                            ConfirmationDialogComponent,
-                        );
+                    this.modalRef = this.modalService.open(
+                        ConfirmationDialogComponent,
+                    );
 
-                        //For testing, disable error handling
-                        if (result["error"]) {
-                            err = true;
-                            this.modalRef.componentInstance.title =
-                                "The server returned following error message";
-                            message = result["error"];
-                        } else {
-                            this.modalRef.componentInstance.title = "Note";
-                            message =
-                                "Simple changes to metadata or README files can be published without review.  Adding, removing, or making major changes to files will require NPS review before publishing.";
-                        }
+                    //For testing, disable error handling
+                    if (result["error"]) {
+                        err = true;
+                        this.modalRef.componentInstance.title =
+                            "The server returned following error message";
+                        message = result["error"];
+                    } else {
+                        this.modalRef.componentInstance.title = "Note";
+                        message =
+                            "Simple changes to metadata or README files can be published without review.  Adding, removing, or making major changes to files will require NPS review before publishing.";
+                    }
 
-                        this.modalRef.componentInstance.btnOkText = "Ok";
-                        this.modalRef.componentInstance.btnCancelText =
-                            "Cancel";
-                        this.modalRef.componentInstance.message = message;
-                        this.modalRef.componentInstance.showWarningIcon = true;
-                        this.modalRef.componentInstance.showCancelButton = false;
+                    this.modalRef.componentInstance.btnOkText = "Ok";
+                    this.modalRef.componentInstance.btnCancelText =
+                        "Cancel";
+                    this.modalRef.componentInstance.message = message;
+                    this.modalRef.componentInstance.showWarningIcon = true;
+                    this.modalRef.componentInstance.showCancelButton = false;
 
-                        this.modalRef.result.then(
-                            (result) => {
-                                if (result) {
-                                    this.isEditing = true;
-                                    this.setEditMode(this.EDIT_MODES.EDIT_MODE);
-                                    this.edstatsvc.setShowLPContent(true);
-                                    this.revisionStarted = true;
-                                    this.mdupdsvc.resetStatusFromCopy();
-                                    this.startEditing();
-                                } else {
-                                    console.log("User changed mind.");
-                                }
+                    this.modalRef.result.then(
+                        (result) => {
+                            if (result) {
+                                this.isEditing = true;
+                                this.setEditMode(this.EDIT_MODES.EDIT_MODE);
+                                this.edstatsvc.setShowLPContent(true);
+                                this.revisionStarted = true;
+                                this.mdupdsvc.resetStatusFromCopy();
+                                this.startEditing();
+                            } else {
+                                console.log("User changed mind.");
+                            }
 
-                                this.processing = false;
-                            },
-                            (reason) => {
-                                this.processing = false;
-                                // Restore the cursor
-                                this.renderer.removeClass(
-                                    document.body,
-                                    "wait-cursor",
-                                );
-                            },
-                        );
-                    },
-                    (error) => {
-                        // Restore the cursor
-                        this.renderer.removeClass(document.body, "wait-cursor");
-                    });
-                }
+                            this.processing = false;
+                        },
+                        (reason) => {
+                            this.processing = false;
+                            // Restore the cursor
+                            this.renderer.removeClass(
+                                document.body,
+                                "wait-cursor",
+                            );
+                        },
+                    );
+                },
+                (error) => {
+                    // Restore the cursor
+                    this.renderer.removeClass(document.body, "wait-cursor");
+                });
             }
         } else {
             this.startEditing();
@@ -632,10 +626,10 @@ export class EditControlComponent implements OnInit, OnChanges {
      *                  to the authentication service.  If true, redirection will not occur; instead,
      *                  the app will remain with editing turned off if the user is not logged in.
      */
-    public startEditing(
-        nologin: boolean = false,
-        remoteStart: boolean = false,
-    ): void {
+    public startEditing() {
+        // nologin: boolean = false,
+        // remoteStart: boolean = false,
+    // ) {
         if (!this.inBrowser) return;
 
         if (this.mdupdsvc.authorized) {

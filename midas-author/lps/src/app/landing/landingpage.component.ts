@@ -608,7 +608,6 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
                     });
                 } else {
                     //Not authenticated:
-                    this.globalService.setAuthenticated(false);
                     this.displayOnly();
                 }
             });
@@ -1150,7 +1149,7 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
                     // Not authorized to edit. Set to view only mode.
                     this.editRequested = false;
                     this.edstatsvc.setRecState(this.recStates.EDIT);
-                    this.edstatsvc.setEditMode(this.EDIT_MODES.VIEWONLY_MODE);
+                    this.edstatsvc.setEditMode(this.EDIT_MODES.PREVIEWONLY_MODE);
                     // this._showContent = true;
                     // this.edstatsvc.setShowLPContent(true);
                 }
