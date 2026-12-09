@@ -15,8 +15,8 @@
                 <fa-icon [icon]="faTimes"></fa-icon>
             </span>
             {{currentMode}}
-            <span *ngIf="!mdupdsvc.isEditState" class="splitter1"> | </span>
-            <span *ngIf="!mdupdsvc.isEditState" id="submitted">
+            <span *ngIf="showState" class="splitter1"> | </span>
+            <span *ngIf="showState" id="submitted">
                 {{stateForDisplay}}
                 <!-- <i class="fas fa-info-circle" id="ec-info-btn-sm" (click)="toogleMessage()" data-toggle="tooltip"
                     title="Show message"></i> -->
@@ -92,7 +92,7 @@
             class="btn btn-labeled" 
             id="ec-review-btn" 
             (click)="submitReview()"  
-            [disabled]="isDoneMode || isOutsideMidasMode || !readyEdit" 
+            [disabled]="!submitButtonEnabled" 
             label="Submit for Review" 
             iconPos="left">
 
@@ -107,7 +107,7 @@
              class="btn btn-labeled" 
              id="ec-review-btn-sm" 
              (click)="submitReview()" 
-             [disabled]="isDoneMode || isOutsideMidasMode || !readyEdit" 
+             [disabled]="!submitButtonEnabled" 
              label="Submit" 
              iconPos="left">
 
@@ -127,7 +127,7 @@
             class="btn btn-labeled" 
             id="ec-review-btn-mo" 
             (click)="openDialog()" 
-            [disabled]="isDoneMode || isOutsideMidasMode || !readyEdit">
+            [disabled]="!submitButtonEnabled">
 
             <fa-icon [icon]="faCircleArrowUp"></fa-icon>
             <!-- <ng-template pTemplate="content">
@@ -144,7 +144,7 @@
             class="btn btn-labeled"
             id="ec-discard-btn" 
             (click)="confirmDiscardEdits()" 
-            [disabled]="isDoneMode || isOutsideMidasMode || !readyEdit">
+            [disabled]="!discardButtonEnabled">
 
             <fa-icon [icon]="faTrashCan"></fa-icon>
             Discard
@@ -158,7 +158,7 @@
             class="btn btn-labeled"
             id="ec-discard-btn-sm" 
             (click)="confirmDiscardEdits()" 
-            [disabled]="isDoneMode || isOutsideMidasMode || !readyEdit">
+            [disabled]="!discardButtonEnabled">
 
             <fa-icon [icon]="faTrashCan"></fa-icon>
         </button>
@@ -178,7 +178,7 @@
             class="btn btn-labeled" 
             (click)="onEdit()" 
             id="ec-edit-btn" 
-            [disabled]="!readyEdit && !enableReviseRecord">
+            [disabled]="!editButtonEnabled">
 
             <fa-icon [icon]="faPencil"></fa-icon>
             {{editBtnLabel}}
@@ -192,7 +192,7 @@
             class="btn btn-labeled" 
             (click)="onEdit()" 
             id="ec-edit-btn-sm"
-            [disabled]="!readyEdit && !enableReviseRecord">
+            [disabled]="!editButtonEnabled">
 
             <fa-icon [icon]="faPencil"></fa-icon>
         </button>
@@ -236,7 +236,7 @@
             id="ec-files-btn"
             [ngClass]="screenWidth > screenSizeBreakPoint? 'ec-files-btn' : 'ec-files-btn-sm'" 
             (click)="openFileManager()"
-            [disabled]="!readyEdit">
+            [disabled]="!fmButtonEnabled">
 
             <fa-icon [icon]="faArrowUpRightFromSquare"></fa-icon>Manage Files
         </button>
@@ -249,7 +249,7 @@
             class="btn btn-labeled" 
             id="ec-files-btn-sm" 
             (click)="openFileManager()"
-            [disabled]="!readyEdit">
+            [disabled]="!fmButtonEnabled">
 
             <fa-icon [icon]="faArrowUpRightFromSquare"></fa-icon>Files
         </button>
@@ -263,7 +263,7 @@
             id="ec-files-btn-mo" 
             icon="fas fa-external-link-alt faa-1x icon-white"
             (click)="openFileManager()" 
-            [disabled]="!readyEdit">
+            [disabled]="!fmButtonEnabled">
 
             <fa-icon [icon]="faArrowUpRightFromSquare"></fa-icon>
         </button>

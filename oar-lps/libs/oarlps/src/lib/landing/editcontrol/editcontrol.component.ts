@@ -233,10 +233,6 @@ export class EditControlComponent implements OnInit, OnChanges {
             this.submissionData = new SubmissionData(data);
         });
 
-        this.globalService.watchSubmissionData((data) => {
-            this.submissionData = new SubmissionData(data);
-        });
-
         this.EDIT_MODES = LandingConstants.editModes;
         this.mdupdsvc.subscribe((md) => {
             if (md && md != this.mdrec) {
@@ -274,7 +270,7 @@ export class EditControlComponent implements OnInit, OnChanges {
         let i = 0;
 
         this.allRevisionTypes = this.revisionTypes.getAllTypes();
-        this.submissionData["isRevision"] = this.isPublished;
+        this.submissionData["isRevision"] = this.mdupdsvc.revise || this.isPublished;
         this.globalService.setSubmissionData(this.submissionData);
 
         // set edit mode to view only on init
@@ -388,6 +384,16 @@ export class EditControlComponent implements OnInit, OnChanges {
         else return { width: "50px" };
     }
 
+    get showState() {
+        if (this.mdupdsvc && this.mdupdsvc.recStatus) {
+            return (
+                !this.mdupdsvc.isEditState &&
+                this.mdupdsvc.recStatus.state != "unwell" &&
+                this.mdupdsvc.recStatus.state != "ready"
+            );
+        }
+    }
+
     get stateForDisplay() {
         let state = this.mdupdsvc.recStatus.state;
         if (this.mdupdsvc.resubmit) {
@@ -424,18 +430,23 @@ export class EditControlComponent implements OnInit, OnChanges {
      * Return current mode string for display
      */
     get currentMode() {
-        let returnString: string = "EDIT MODE";
+        let returnString: string = "VIEW ONLY MODE";
 
-        if (this.revisionStarted) {
+        if (this.revisionStarted || this.mdupdsvc.revise) {
             returnString = "REVISION MODE";
-        } else if (this.mdupdsvc.published) {
-            returnString = "VIEW ONLY MODE";
-        } else if (this.mdupdsvc.isSubmitted) {
+        } else if (
+            this.mdupdsvc.published ||
+            this.mdupdsvc.isSubmitted ||
+            this.isViewonlyMode ||
+            !this.mdupdsvc.authorized
+        ) {
             returnString = "VIEW ONLY MODE";
         } else if (this.mdupdsvc.resubmit) {
             returnString = "RESUBMIT MODE";
         } else if (this.editMode == this.EDIT_MODES.PREVIEW_MODE) {
             returnString = "PREVIEW MODE";
+        } else if (this.editMode == this.EDIT_MODES.EDIT_MODE) {
+            returnString = "EDIT MODE";
         }
 
         if (this.editMode == this.EDIT_MODES.DONE_MODE) {
@@ -478,6 +489,28 @@ export class EditControlComponent implements OnInit, OnChanges {
     get fileManagerTooltip() {
         if (this.fileManagerUrl) return this.fileManagerUrl;
         else return "File Manager URL is not available.";
+    }
+
+    //Control buttons logic
+
+    /**
+     * Submit button enabled when:
+     * State is "edit" and the user has write permission
+     */
+    get submitButtonEnabled() {
+        return this.isEditMode && this.readyEdit && this.isEditing;
+    }
+
+    get discardButtonEnabled() {
+        return this.isEditMode && this.readyEdit && this.isEditing;
+    }
+
+    get editButtonEnabled() {
+        return (this.readyEdit || this.enableReviseRecord) && !this.isEditing;
+    }
+
+    get fmButtonEnabled() {
+        return this.isEditMode && this.readyEdit && this.isEditing;
     }
 
     ngOnChanges() {
@@ -553,65 +586,67 @@ export class EditControlComponent implements OnInit, OnChanges {
                 // this.renderer.setStyle(document.body, "cursor", "wait");
                 this.renderer.addClass(document.body, "wait-cursor");
 
-                this.mdupdsvc.submit("revise").subscribe((result) => {
-                    var message;
-                    var err: boolean = false;
+                this.mdupdsvc.submit("revise").subscribe(
+                    (result) => {
+                        var message;
+                        var err: boolean = false;
 
-                    // Restore the cursor
-                    this.renderer.removeClass(document.body, "wait-cursor");
+                        // Restore the cursor
+                        this.renderer.removeClass(document.body, "wait-cursor");
 
-                    this.modalRef = this.modalService.open(
-                        ConfirmationDialogComponent,
-                    );
+                        this.modalRef = this.modalService.open(
+                            ConfirmationDialogComponent,
+                        );
 
-                    //For testing, disable error handling
-                    if (result["error"]) {
-                        err = true;
-                        this.modalRef.componentInstance.title =
-                            "The server returned following error message";
-                        message = result["error"];
-                    } else {
-                        this.modalRef.componentInstance.title = "Note";
-                        message =
-                            "Simple changes to metadata or README files can be published without review.  Adding, removing, or making major changes to files will require NPS review before publishing.";
-                    }
+                        //For testing, disable error handling
+                        if (result["error"]) {
+                            err = true;
+                            this.modalRef.componentInstance.title =
+                                "The server returned following error message";
+                            message = result["error"];
+                        } else {
+                            this.modalRef.componentInstance.title = "Note";
+                            message =
+                                "Simple changes to metadata or README files can be published without review.  Adding, removing, or making major changes to files will require NPS review before publishing.";
+                        }
 
-                    this.modalRef.componentInstance.btnOkText = "Ok";
-                    this.modalRef.componentInstance.btnCancelText =
-                        "Cancel";
-                    this.modalRef.componentInstance.message = message;
-                    this.modalRef.componentInstance.showWarningIcon = true;
-                    this.modalRef.componentInstance.showCancelButton = false;
+                        this.modalRef.componentInstance.btnOkText = "Ok";
+                        this.modalRef.componentInstance.btnCancelText =
+                            "Cancel";
+                        this.modalRef.componentInstance.message = message;
+                        this.modalRef.componentInstance.showWarningIcon = true;
+                        this.modalRef.componentInstance.showCancelButton = false;
 
-                    this.modalRef.result.then(
-                        (result) => {
-                            if (result) {
-                                this.isEditing = true;
-                                this.setEditMode(this.EDIT_MODES.EDIT_MODE);
-                                this.edstatsvc.setShowLPContent(true);
-                                this.revisionStarted = true;
-                                this.mdupdsvc.resetStatusFromCopy();
-                                this.startEditing();
-                            } else {
-                                console.log("User changed mind.");
-                            }
+                        this.modalRef.result.then(
+                            (result) => {
+                                if (result) {
+                                    this.isEditing = true;
+                                    this.setEditMode(this.EDIT_MODES.EDIT_MODE);
+                                    this.edstatsvc.setShowLPContent(true);
+                                    this.revisionStarted = true;
+                                    this.mdupdsvc.resetStatusFromCopy();
+                                    this.startEditing();
+                                } else {
+                                    console.log("User changed mind.");
+                                }
 
-                            this.processing = false;
-                        },
-                        (reason) => {
-                            this.processing = false;
-                            // Restore the cursor
-                            this.renderer.removeClass(
-                                document.body,
-                                "wait-cursor",
-                            );
-                        },
-                    );
-                },
-                (error) => {
-                    // Restore the cursor
-                    this.renderer.removeClass(document.body, "wait-cursor");
-                });
+                                this.processing = false;
+                            },
+                            (reason) => {
+                                this.processing = false;
+                                // Restore the cursor
+                                this.renderer.removeClass(
+                                    document.body,
+                                    "wait-cursor",
+                                );
+                            },
+                        );
+                    },
+                    (error) => {
+                        // Restore the cursor
+                        this.renderer.removeClass(document.body, "wait-cursor");
+                    },
+                );
             }
         } else {
             this.startEditing();
@@ -629,7 +664,7 @@ export class EditControlComponent implements OnInit, OnChanges {
     public startEditing() {
         // nologin: boolean = false,
         // remoteStart: boolean = false,
-    // ) {
+        // ) {
         if (!this.inBrowser) return;
 
         if (this.mdupdsvc.authorized) {
@@ -761,7 +796,7 @@ export class EditControlComponent implements OnInit, OnChanges {
      * Open submit confirmation dialog
      */
     openSubmitConfirmDialog() {
-         let ngbModalOptions: NgbModalOptions = {
+        let ngbModalOptions: NgbModalOptions = {
             backdrop: "static",
             keyboard: false,
             windowClass: "modal-small",
@@ -830,7 +865,7 @@ export class EditControlComponent implements OnInit, OnChanges {
             // Finalizing
             this.mdupdsvc
                 .submit("finalize", { message: "preparing for submission" })
-                .subscribe((result) => {                
+                .subscribe((result) => {
                     //Finalize with no error. Then refresh Nerdm record
                     this.mdupdsvc.loadDraft(true).subscribe((result) => {
                         //Once Nerdm record refreshed. Suggestions will automatically refreshed as well
