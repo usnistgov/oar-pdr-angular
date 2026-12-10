@@ -69,6 +69,11 @@
         --background-am-green-hover: #cfffd4;
 }
 
+body.wait-cursor,
+body.wait-cursor * {
+    cursor: wait !important;
+}
+
 .oar-button {
     color: var(--button-text-color);
     background-color: var(--button-color);

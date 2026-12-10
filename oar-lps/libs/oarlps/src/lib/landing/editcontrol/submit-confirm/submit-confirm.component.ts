@@ -46,7 +46,7 @@ const ELEMENT_DATA: PeriodicElement[] = [
         ButtonModule,
         TextFieldModule,
         RevisionDetailsComponent
-],
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './submit-confirm.component.html',
     styleUrls: ['./submit-confirm.component.css'],
