@@ -1153,6 +1153,23 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
                     // this._showContent = true;
                     // this.edstatsvc.setShowLPContent(true);
                 }
+
+                if (this.mdupdsvc.published) {
+                    this.edstatsvc.setRecState(
+                        this.recStates.PUBLISHED,
+                    );
+                } else if (this.mdupdsvc.isSubmitted) {
+                    this.edstatsvc.setRecState(
+                        this.recStates.SUBMITTED,
+                    );
+                } else if (this.mdupdsvc.resubmit) {
+                    this.edstatsvc.setRecState(this.recStates.RESUBMIT);
+                } else if (this.mdupdsvc.isEditState) {
+                    this.edstatsvc.setRecState(this.recStates.EDIT);
+                } else {
+                    this.edstatsvc.setRecState(this.mdupdsvc.recStatus.state);
+                }
+
                 this._showContent = true;
                 this.edstatsvc.setShowLPContent(true);
                 this.showData();
