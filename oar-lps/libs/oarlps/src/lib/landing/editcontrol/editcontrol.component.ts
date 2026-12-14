@@ -112,6 +112,7 @@ export class EditControlComponent implements OnInit, OnChanges {
     revisionStarted: boolean = false;
     recStates = LandingConstants.recStates;
     readonly dialog = inject(MatDialog);
+    isRevision: boolean = false;
 
     //icon class
     editIcon = iconClass.EDIT;
@@ -270,7 +271,8 @@ export class EditControlComponent implements OnInit, OnChanges {
         let i = 0;
 
         this.allRevisionTypes = this.revisionTypes.getAllTypes();
-        this.submissionData["isRevision"] = this.mdupdsvc.revise || this.isPublished;
+        this.isRevision = this.mdupdsvc.reviseEdit || this.isPublished || (this.mdupdsvc.readyFinalize && this.mdupdsvc.wasPublished);
+        this.submissionData["isRevision"] = this.isRevision;
         this.globalService.setSubmissionData(this.submissionData);
 
         // set edit mode to view only on init
@@ -298,7 +300,7 @@ export class EditControlComponent implements OnInit, OnChanges {
 
         this.edstatsvc.watchRecState((recState) => {
             this.curRecState = recState;
-            this.submissionData["isRevision"] = this.isPublished;
+            this.submissionData["isRevision"] = this.isRevision;
             this.globalService.setSubmissionData(this.submissionData);
             // this.updateMode(true);
         });
@@ -366,7 +368,7 @@ export class EditControlComponent implements OnInit, OnChanges {
     }
 
     get readyEdit() {
-        return this.authorized && this.mdupdsvc.isEditState;
+        return this.authorized && (this.mdupdsvc.isEditState || this.mdupdsvc.readyFinalize);
     }
 
     get enableReviseRecord() {
@@ -399,7 +401,7 @@ export class EditControlComponent implements OnInit, OnChanges {
         if (this.mdupdsvc.resubmit) {
             state = "Resubmit";
         }
-        if (this.mdupdsvc.revise || this.revisionStarted) {
+        if (this.mdupdsvc.reviseEdit || this.revisionStarted) {
             state = "Revision";
         }
 
@@ -432,7 +434,11 @@ export class EditControlComponent implements OnInit, OnChanges {
     get currentMode() {
         let returnString: string = "VIEW ONLY MODE";
 
-        if (this.revisionStarted || this.mdupdsvc.revise) {
+        if (
+            this.revisionStarted ||
+            this.mdupdsvc.reviseEdit ||
+            this.isRevision
+        ) {
             returnString = "REVISION MODE";
         } else if (
             this.mdupdsvc.published ||
@@ -502,15 +508,27 @@ export class EditControlComponent implements OnInit, OnChanges {
     }
 
     get discardButtonEnabled() {
-        return this.isEditMode && this.readyEdit && this.isEditing;
+        return (
+            this.isEditMode &&
+            this.readyEdit &&
+            this.isEditing
+        );
     }
 
     get editButtonEnabled() {
-        return (this.readyEdit || this.enableReviseRecord) && !this.isEditing;
+        return (
+            (this.readyEdit ||
+                this.enableReviseRecord) &&
+            !this.isEditing
+        );
     }
 
     get fmButtonEnabled() {
-        return this.isEditMode && this.readyEdit && this.isEditing;
+        return (
+            this.isEditMode &&
+            this.readyEdit &&
+            this.isEditing
+        );
     }
 
     ngOnChanges() {
@@ -671,7 +689,7 @@ export class EditControlComponent implements OnInit, OnChanges {
             if (this.mdupdsvc.isSubmitted) {
                 this.isEditing = false;
                 this.setEditMode(this.EDIT_MODES.PREVIEWONLY_MODE);
-            } else if (this.mdupdsvc.isEditState || this.mdupdsvc.published) {
+            } else if (this.mdupdsvc.isEditState || this.mdupdsvc.published || this.mdupdsvc.readyFinalize) {
                 // this.updateMode(remoteStart);
                 // this.edit();
                 this.isEditing = true;
