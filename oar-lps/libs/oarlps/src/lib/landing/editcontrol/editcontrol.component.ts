@@ -274,6 +274,8 @@ export class EditControlComponent implements OnInit, OnChanges {
         this.isRevision = this.mdupdsvc.reviseEdit || this.isPublished || (this.mdupdsvc.readyFinalize && this.mdupdsvc.wasPublished);
         this.submissionData["isRevision"] = this.isRevision;
         this.globalService.setSubmissionData(this.submissionData);
+        this.revisionStarted =
+            this.mdupdsvc.readyFinalize && this.mdupdsvc.wasPublished;
 
         // set edit mode to view only on init
         // this.setEditMode(this.EDIT_MODES.VIEWONLY_MODE);
@@ -436,8 +438,7 @@ export class EditControlComponent implements OnInit, OnChanges {
 
         if (
             this.revisionStarted ||
-            this.mdupdsvc.reviseEdit ||
-            this.isRevision
+            this.mdupdsvc.reviseEdit
         ) {
             returnString = "REVISION MODE";
         } else if (
@@ -612,53 +613,48 @@ export class EditControlComponent implements OnInit, OnChanges {
                         // Restore the cursor
                         this.renderer.removeClass(document.body, "wait-cursor");
 
-                        this.modalRef = this.modalService.open(
-                            ConfirmationDialogComponent,
-                        );
-
                         //For testing, disable error handling
-                        if (result["error"]) {
-                            err = true;
-                            this.modalRef.componentInstance.title =
-                                "The server returned following error message";
-                            message = result["error"];
-                        } else {
+                        if (!result["error"]) {
+                            this.modalRef = this.modalService.open(
+                                ConfirmationDialogComponent,
+                            );
+
                             this.modalRef.componentInstance.title = "Note";
                             message =
                                 "Simple changes to metadata or README files can be published without review.  Adding, removing, or making major changes to files will require NPS review before publishing.";
+  
+                            this.modalRef.componentInstance.btnOkText = "Ok";
+                            this.modalRef.componentInstance.btnCancelText =
+                                "Cancel";
+                            this.modalRef.componentInstance.message = message;
+                            this.modalRef.componentInstance.showWarningIcon = true;
+                            this.modalRef.componentInstance.showCancelButton = false;
+
+                            this.modalRef.result.then(
+                                (result) => {
+                                    if (result) {
+                                        this.isEditing = true;
+                                        this.setEditMode(this.EDIT_MODES.EDIT_MODE);
+                                        this.edstatsvc.setShowLPContent(true);
+                                        this.revisionStarted = true;
+                                        this.mdupdsvc.resetStatusFromCopy();
+                                        this.startEditing();
+                                    } else {
+                                        console.log("User changed mind.");
+                                    }
+
+                                    this.processing = false;
+                                },
+                                (reason) => {
+                                    this.processing = false;
+                                    // Restore the cursor
+                                    this.renderer.removeClass(
+                                        document.body,
+                                        "wait-cursor",
+                                    );
+                                },
+                            );
                         }
-
-                        this.modalRef.componentInstance.btnOkText = "Ok";
-                        this.modalRef.componentInstance.btnCancelText =
-                            "Cancel";
-                        this.modalRef.componentInstance.message = message;
-                        this.modalRef.componentInstance.showWarningIcon = true;
-                        this.modalRef.componentInstance.showCancelButton = false;
-
-                        this.modalRef.result.then(
-                            (result) => {
-                                if (result) {
-                                    this.isEditing = true;
-                                    this.setEditMode(this.EDIT_MODES.EDIT_MODE);
-                                    this.edstatsvc.setShowLPContent(true);
-                                    this.revisionStarted = true;
-                                    this.mdupdsvc.resetStatusFromCopy();
-                                    this.startEditing();
-                                } else {
-                                    console.log("User changed mind.");
-                                }
-
-                                this.processing = false;
-                            },
-                            (reason) => {
-                                this.processing = false;
-                                // Restore the cursor
-                                this.renderer.removeClass(
-                                    document.body,
-                                    "wait-cursor",
-                                );
-                            },
-                        );
                     },
                     (error) => {
                         // Restore the cursor

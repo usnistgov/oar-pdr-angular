@@ -53,7 +53,6 @@ enableProdMode();
         // ErrorsModule,
         AppRoutingModule,
         LandingAboutComponent,
-        ConfigModule,
         StaffDirModule,
         EditControlModule.forRoot(environment),
         FooterComponent,
