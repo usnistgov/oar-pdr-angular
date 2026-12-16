@@ -13,7 +13,6 @@ import { GlobalService } from '../../shared/globals/globals';
 @NgModule({
     declarations: [ ],
     imports: [ 
-        AuthModule, 
         DAPModule
     ],
     exports: [ ],

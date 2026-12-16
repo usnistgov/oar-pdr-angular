@@ -45,15 +45,23 @@ function dapSetupFactory(
                     dapsvc.authToken = creds.token;
             }),
             catchError(error => {
-                let msg = "unknown cause";
+                let msg = "";
                 if (error instanceof HttpErrorResponse) {
                     msg = error.message || error.statusText
                     if (error.error instanceof Object && error.error["midas:message"])
                         msg = error.error["midas:message"]
                 }
 
+                if(msg == '') {
+                    if(error.message)
+                        msg = error.message;
+                    else
+                        msg = "unknown cause";
+                }
                 //Display an alert to the user.  This is a bit of a hack, but it is intended to be a last-ditch effort to provide some feedback to the user about what went wrong.
                 alert("Failed to setup DAP service: " + msg);
+
+                console.error(error);
 
                 // Redirect to general error page.
                 let router : Router|null = null
