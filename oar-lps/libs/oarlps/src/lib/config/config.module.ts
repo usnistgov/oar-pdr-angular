@@ -9,7 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { AppConfig } from './config.service';
 import { LPSConfig } from './config.model';
-import { configFetcherFactory } from 'oarng';
+import { configFetcherFactory, ConfigurationService } from 'oarng';
 
 // export function getAppConfig(configService: ConfigService) : AppConfig {
 //     let out : AppConfig = configService.getConfig();
@@ -32,6 +32,7 @@ import { configFetcherFactory } from 'oarng';
     providers: [
         HttpClient,
         AppConfig,
+        {provide: ConfigurationService, useExisting: AppConfig},
         { provide: APP_INITIALIZER, useFactory: configFetcherFactory,
             deps: [ AppConfig ], multi: true }
     ]

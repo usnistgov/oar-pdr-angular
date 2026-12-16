@@ -92,6 +92,7 @@ function dapSetupFactory(
         AuthModule
     ],
     providers: [
+        { provide: ConfigurationService, useExisting: AppConfig },
         { provide: DAPService, useFactory: createDAPService,
           deps: [ environment, HttpClient, AppConfig ] },
         { provide: APP_INITIALIZER, useFactory: dapSetupFactory,
