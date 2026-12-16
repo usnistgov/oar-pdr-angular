@@ -112,6 +112,7 @@ export class EditControlComponent implements OnInit, OnChanges {
     revisionStarted: boolean = false;
     recStates = LandingConstants.recStates;
     readonly dialog = inject(MatDialog);
+    isRevision: boolean = false;
 
     //icon class
     editIcon = iconClass.EDIT;
@@ -270,8 +271,11 @@ export class EditControlComponent implements OnInit, OnChanges {
         let i = 0;
 
         this.allRevisionTypes = this.revisionTypes.getAllTypes();
-        this.submissionData["isRevision"] = this.mdupdsvc.revise || this.isPublished;
+        this.isRevision = this.mdupdsvc.reviseEdit || this.isPublished || (this.mdupdsvc.readyFinalize && this.mdupdsvc.wasPublished);
+        this.submissionData["isRevision"] = this.isRevision;
         this.globalService.setSubmissionData(this.submissionData);
+        this.revisionStarted =
+            this.mdupdsvc.readyFinalize && this.mdupdsvc.wasPublished;
 
         // set edit mode to view only on init
         // this.setEditMode(this.EDIT_MODES.VIEWONLY_MODE);
@@ -298,7 +302,7 @@ export class EditControlComponent implements OnInit, OnChanges {
 
         this.edstatsvc.watchRecState((recState) => {
             this.curRecState = recState;
-            this.submissionData["isRevision"] = this.isPublished;
+            this.submissionData["isRevision"] = this.isRevision;
             this.globalService.setSubmissionData(this.submissionData);
             // this.updateMode(true);
         });
@@ -366,7 +370,7 @@ export class EditControlComponent implements OnInit, OnChanges {
     }
 
     get readyEdit() {
-        return this.authorized && this.mdupdsvc.isEditState;
+        return this.authorized && (this.mdupdsvc.isEditState || this.mdupdsvc.readyFinalize);
     }
 
     get enableReviseRecord() {
@@ -399,7 +403,7 @@ export class EditControlComponent implements OnInit, OnChanges {
         if (this.mdupdsvc.resubmit) {
             state = "Resubmit";
         }
-        if (this.mdupdsvc.revise || this.revisionStarted) {
+        if (this.mdupdsvc.reviseEdit || this.revisionStarted) {
             state = "Revision";
         }
 
@@ -432,7 +436,10 @@ export class EditControlComponent implements OnInit, OnChanges {
     get currentMode() {
         let returnString: string = "VIEW ONLY MODE";
 
-        if (this.revisionStarted || this.mdupdsvc.revise) {
+        if (
+            this.revisionStarted ||
+            this.mdupdsvc.reviseEdit
+        ) {
             returnString = "REVISION MODE";
         } else if (
             this.mdupdsvc.published ||
@@ -502,15 +509,27 @@ export class EditControlComponent implements OnInit, OnChanges {
     }
 
     get discardButtonEnabled() {
-        return this.isEditMode && this.readyEdit && this.isEditing;
+        return (
+            this.isEditMode &&
+            this.readyEdit &&
+            this.isEditing
+        );
     }
 
     get editButtonEnabled() {
-        return (this.readyEdit || this.enableReviseRecord) && !this.isEditing;
+        return (
+            (this.readyEdit ||
+                this.enableReviseRecord) &&
+            !this.isEditing
+        );
     }
 
     get fmButtonEnabled() {
-        return this.isEditMode && this.readyEdit && this.isEditing;
+        return (
+            this.isEditMode &&
+            this.readyEdit &&
+            this.isEditing
+        );
     }
 
     ngOnChanges() {
@@ -594,53 +613,48 @@ export class EditControlComponent implements OnInit, OnChanges {
                         // Restore the cursor
                         this.renderer.removeClass(document.body, "wait-cursor");
 
-                        this.modalRef = this.modalService.open(
-                            ConfirmationDialogComponent,
-                        );
-
                         //For testing, disable error handling
-                        if (result["error"]) {
-                            err = true;
-                            this.modalRef.componentInstance.title =
-                                "The server returned following error message";
-                            message = result["error"];
-                        } else {
+                        if (!result["error"]) {
+                            this.modalRef = this.modalService.open(
+                                ConfirmationDialogComponent,
+                            );
+
                             this.modalRef.componentInstance.title = "Note";
                             message =
                                 "Simple changes to metadata or README files can be published without review.  Adding, removing, or making major changes to files will require NPS review before publishing.";
+  
+                            this.modalRef.componentInstance.btnOkText = "Ok";
+                            this.modalRef.componentInstance.btnCancelText =
+                                "Cancel";
+                            this.modalRef.componentInstance.message = message;
+                            this.modalRef.componentInstance.showWarningIcon = true;
+                            this.modalRef.componentInstance.showCancelButton = false;
+
+                            this.modalRef.result.then(
+                                (result) => {
+                                    if (result) {
+                                        this.isEditing = true;
+                                        this.setEditMode(this.EDIT_MODES.EDIT_MODE);
+                                        this.edstatsvc.setShowLPContent(true);
+                                        this.revisionStarted = true;
+                                        this.mdupdsvc.resetStatusFromCopy();
+                                        this.startEditing();
+                                    } else {
+                                        console.log("User changed mind.");
+                                    }
+
+                                    this.processing = false;
+                                },
+                                (reason) => {
+                                    this.processing = false;
+                                    // Restore the cursor
+                                    this.renderer.removeClass(
+                                        document.body,
+                                        "wait-cursor",
+                                    );
+                                },
+                            );
                         }
-
-                        this.modalRef.componentInstance.btnOkText = "Ok";
-                        this.modalRef.componentInstance.btnCancelText =
-                            "Cancel";
-                        this.modalRef.componentInstance.message = message;
-                        this.modalRef.componentInstance.showWarningIcon = true;
-                        this.modalRef.componentInstance.showCancelButton = false;
-
-                        this.modalRef.result.then(
-                            (result) => {
-                                if (result) {
-                                    this.isEditing = true;
-                                    this.setEditMode(this.EDIT_MODES.EDIT_MODE);
-                                    this.edstatsvc.setShowLPContent(true);
-                                    this.revisionStarted = true;
-                                    this.mdupdsvc.resetStatusFromCopy();
-                                    this.startEditing();
-                                } else {
-                                    console.log("User changed mind.");
-                                }
-
-                                this.processing = false;
-                            },
-                            (reason) => {
-                                this.processing = false;
-                                // Restore the cursor
-                                this.renderer.removeClass(
-                                    document.body,
-                                    "wait-cursor",
-                                );
-                            },
-                        );
                     },
                     (error) => {
                         // Restore the cursor
@@ -671,7 +685,7 @@ export class EditControlComponent implements OnInit, OnChanges {
             if (this.mdupdsvc.isSubmitted) {
                 this.isEditing = false;
                 this.setEditMode(this.EDIT_MODES.PREVIEWONLY_MODE);
-            } else if (this.mdupdsvc.isEditState || this.mdupdsvc.published) {
+            } else if (this.mdupdsvc.isEditState || this.mdupdsvc.published || this.mdupdsvc.readyFinalize) {
                 // this.updateMode(remoteStart);
                 // this.edit();
                 this.isEditing = true;

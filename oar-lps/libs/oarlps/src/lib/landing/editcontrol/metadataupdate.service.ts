@@ -67,12 +67,21 @@ export class MetadataUpdateService {
     public resetStatusFromCopy() {
         this._recStatus = this._recStatusCopy;
     }
+
     /**
      * Consider this is a published record if:
      * state = 'published'
      */
     get published() {
         return this._recStatus.state == "published";
+    }
+
+    /**
+     * Consider this was a published record if:
+     * published date exists and is not empty
+     */
+    get wasPublished() {
+        return this._recStatus.published;
     }
 
     /**
@@ -102,23 +111,26 @@ export class MetadataUpdateService {
 
     /**
      * Consider this is a resubmit record after review if:
-     * state = 'edit' and
+     * state = 'edit' or state is 'ready' and action is 'finalize' (this is the case 
+     * when user cancel submission and continue editing) and
      * there is a submitted date but no publish date
      * or there are submitted date and published date but submitted date is newer than published date
      */
     get resubmit() {
         return (
-            this._recStatus.state == "edit" &&
-            ((this._recStatus.submitted && !this._recStatus.published) ||
-                (this._recStatus.submitted &&
-                    this._recStatus.submitted > this._recStatus.published))
+            (this._recStatus.state == "edit" ||
+            this.readyFinalize) &&
+                ((this._recStatus.submitted && !this._recStatus.published) ||
+                    (this._recStatus.submitted &&
+                        this._recStatus.submitted >
+                            this._recStatus.published))
         );
     }
 
     /**
      * Revise mode: state = 'edit' and action = 'revise'
      */
-    get revise() {
+    get reviseEdit() {
         return (
             this._recStatus.state == "edit" &&
             this._recStatus.action == "revise"
@@ -129,6 +141,19 @@ export class MetadataUpdateService {
      */
     get isEditState() {
         return this._recStatus.state == "edit";
+    }
+
+    /**
+     * When user clicks on the submit button, the app first check if backend is ready. 
+     * If so, the backend set the state to 'ready' and action to 'finalize'. If user cancels
+     * submission and goes back to edit and for any reason reload the page, we need to handle 
+     * this state so user can continue editing.
+     */
+    get readyFinalize() {
+        return (
+            this._recStatus.state == "ready" &&
+            this._recStatus.action == "finalize"
+        );
     }
 
     private _authorized: boolean = false;

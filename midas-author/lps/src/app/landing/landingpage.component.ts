@@ -1140,10 +1140,20 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
                             );
                             // this.edstatsvc.editMode.set(this.EDIT_MODES.EDIT_MODE);
                         }
-                    }else{ // Not in edit state, set to view only mode
+                    }else if (this.mdupdsvc.readyFinalize) {
+                        this.editRequested = true;
+                        // this.isEditMode = true;
+                        this.edstatsvc.setRecState(this.recStates.EDIT);
+                        this.edstatsvc.setEditMode(
+                            this.EDIT_MODES.EDIT_MODE,
+                        );                        
+                    } else {
+                        // Not in edit state, set to view only mode
                         this.editRequested = false;
                         this.edstatsvc.setRecState(this.recStates.EDIT);
-                        this.edstatsvc.setEditMode(this.EDIT_MODES.PREVIEWONLY_MODE);
+                        this.edstatsvc.setEditMode(
+                            this.EDIT_MODES.PREVIEWONLY_MODE,
+                        );
                     }
                 } else {
                     // Not authorized to edit. Set to view only mode.
