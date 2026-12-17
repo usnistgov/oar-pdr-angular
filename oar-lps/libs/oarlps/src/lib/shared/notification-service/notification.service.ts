@@ -8,11 +8,11 @@ import { GlobalService } from '../globals/globals';
 export class NotificationService {
     globalService = inject(GlobalService);
     constructor(private toastr: ToastrService) {
-        this.globalService.watchMessage1((msg) => {
-            if (msg.type === 'error' || msg.type === 'syserror') {
-                this.showError(msg.text, msg.prefix);
-            }
-        });
+        // this.globalService.watchMessage1((msg) => {
+        //     if (msg.type === 'error' || msg.type === 'syserror') {
+        //         this.showError(msg.text, msg.prefix);
+        //     }
+        // });
     }
 
     showSuccess(message, title) {
