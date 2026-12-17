@@ -307,7 +307,8 @@ export class SidebarComponent implements OnInit {
     }
 
     get isRevision() {
-        return this.curRecState == this.REC_STATES.REVISE;
+        // return this.curRecState == this.REC_STATES.REVISE;
+        return this.submissionData.isRevision;
     }
 
     get isResubmit() {
@@ -327,7 +328,7 @@ export class SidebarComponent implements OnInit {
 
     updateShowHelpToogler() {
         this.showSubmitStatus = this.hasSubmitStatusData && this.curRecState == this.REC_STATES.RESUBMIT;
-        this.showRevisionData = this.curRecState == this.REC_STATES.REVISE && this.hasRevisionData;
+        this.showRevisionData = this.isRevision && this.hasRevisionData;
 
         this.showGeneralHelp = !this.showRevisionData && !this.showSubmitStatus;
         this.showNextSteps = this.showGeneralHelp;
