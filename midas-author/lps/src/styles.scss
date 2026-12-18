@@ -516,3 +516,7 @@ a:focus {
     cursor: not-allowed;
     pointer-events: none;
 }
+
+.break-all {
+    overflow-wrap: anywhere;
+}

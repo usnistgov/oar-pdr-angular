@@ -1,174 +1,273 @@
 <!-- This bloack is for the data access session of landing page -->
 <!-- <div id="filelisting"> -->
-<div id="filelisting" *ngIf="displayDataSection" [ngClass]="displayMode == 'restrict' ? 'restrict-public' : ''">
-    <div *ngIf="displayMode == 'restrict'">Note:  This dataset is designated as restricted public data; this file list will not be shown in the public version of this page.</div>
+<div
+    id="filelisting"
+    *ngIf="displayDataSection"
+    [ngClass]="displayMode == 'restrict' ? 'restrict-public' : ''"
+>
+    <div *ngIf="displayMode == 'restrict'">
+        Note: This dataset is designated as restricted public data; this file
+        list will not be shown in the public version of this page.
+    </div>
 
-    <div *ngIf="!inBrowser" style="height: 35px;">
+    <div *ngIf="!inBrowser" style="height: 35px">
         <div>
             <b>Files </b>
         </div>
         <p>
             <!-- <i class="fas fa-spinner fa-spin"></i>  -->
-            <fa-icon 
-                [icon]="faSpinner"
-                [animation]="'spin'">
-            </fa-icon>
+            <fa-icon [icon]="faSpinner" [animation]="'spin'"> </fa-icon>
             Loading file list...
         </p>
     </div>
 
     <div *ngIf="inBrowser && filesReady; else filesLoading">
-        <div class="flex-container" style="margin-top: 2em;">
+        <div class="flex-container" style="margin-top: 2em">
             <!-- 'Download all' and 'Add all to cart' buttons disabled if this is internal landing page -->
-            @if(!isPublicSite) {
-                <div style="flex: 0 0 110px; text-align: left; margin-bottom: opx;margin-top: 5px;height: 35px;">
+            @if (!isPublicSite) {
+                <div
+                    style="
+                        flex: 0 0 110px;
+                        text-align: left;
+                        margin-bottom: opx;
+                        margin-top: 5px;
+                        height: 35px;
+                    "
+                >
                     <span><b id="filelist-heading">Files</b></span>
                     <!-- <span class="fa-stack fa-lg icon-download grey-color" style="margin-right:-1em;" aria-label="Download all"
                         matTooltip="Download all disabled in edit mode">
                     </span> -->
 
                     <!-- Download icon in MIDAS side -->
-                    <span class="fa-stack grey-color" size="2x" style="margin: 0px -22px 0 10px" aria-label="Download all"
-                        matTooltip="Download all disabled in edit mode">
-                        <fa-icon [icon]="faCircle" class="fa-stack-2x" style="scale: 1.5;right: 20px;top: 8px;"></fa-icon>
-                        <fa-icon [icon]="faDownload" class="fa-stack-1x small" style="top: 5px;"></fa-icon>
+                    <span
+                        class="fa-stack grey-color"
+                        size="2x"
+                        style="margin: 0px -22px 0 10px"
+                        aria-label="Download all"
+                        matTooltip="Download all disabled in edit mode"
+                    >
+                        <fa-icon
+                            [icon]="faCircle"
+                            class="fa-stack-2x"
+                            style="scale: 1.5; right: 20px; top: 8px"
+                        ></fa-icon>
+                        <fa-icon
+                            [icon]="faDownload"
+                            class="fa-stack-1x small"
+                            style="top: 5px"
+                        ></fa-icon>
                     </span>
 
                     <!-- Add all to cart icon in MIDAS side -->
-                    <span class="fa-stack grey-color" size="2x" style="margin: 0px -2em 0px 10px" aria-label="Add all to data cart"
-                        matTooltip="Add all to data cart disabled in edit mode">
-                        <fa-icon [icon]="faCircle" class="fa-stack-2x" style="scale: 1.5;right: 20px;top: 8px;"></fa-icon>
-                        <fa-icon [icon]="faCartPlus" class="fa-stack-1x small" style="top: 7px;left: -2px;"></fa-icon>
+                    <span
+                        class="fa-stack grey-color"
+                        size="2x"
+                        style="margin: 0px -2em 0px 10px"
+                        aria-label="Add all to data cart"
+                        matTooltip="Add all to data cart disabled in edit mode"
+                    >
+                        <fa-icon
+                            [icon]="faCircle"
+                            class="fa-stack-2x"
+                            style="scale: 1.5; right: 20px; top: 8px"
+                        ></fa-icon>
+                        <fa-icon
+                            [icon]="faCartPlus"
+                            class="fa-stack-1x small"
+                            style="top: 7px; left: -2px"
+                        ></fa-icon>
                     </span>
                     <!-- <span class="fa-stack fa-lg icon-cart addalltocart grey-color" style="margin-right:-0.5em;"
                         aria-label="Add all to data cart" matTooltip="Add all to data cart disabled in edit mode">
                     </span> -->
-                    <span class="w3-badge badge-notify" style="background-color:rgb(107, 107, 107);">{{cartLength}}</span>
+                    <span
+                        class="w3-badge badge-notify"
+                        style="background-color: rgb(107, 107, 107)"
+                        >{{ cartLength }}</span
+                    >
                 </div>
-            }
-            @else {
-                <div style="flex: 0 0 120px; text-align: left; padding-bottom: 0em;height: 35px;">
+            } @else {
+                <div
+                    style="
+                        flex: 0 0 120px;
+                        text-align: left;
+                        padding-bottom: 0em;
+                        height: 35px;
+                    "
+                >
                     <span><b id="filelist-heading">Files </b> </span>
                     <!-- <a class="fa-stack fa-lg icon-download" style="width: 30px;" (click)="downloadAllFiles()" aria-label="Download all" -->
 
                     <!-- Download icon in public side -->
-                    <a style="width: 30px;" (click)="downloadAllFiles()" aria-label="Download all"
-                        [matTooltip]="downloadAllTooltip" [ngStyle]="{'color':getDownloadAllBtnColor(),'cursor':'pointer'}">
+                    <a
+                        style="width: 30px"
+                        (click)="downloadAllFiles()"
+                        aria-label="Download all"
+                        [matTooltip]="downloadAllTooltip"
+                        [ngStyle]="{
+                            color: getDownloadAllBtnColor(),
+                            cursor: 'pointer',
+                        }"
+                    >
                         <!-- <i class="far fa-circle fa-stack-1x fa-lg" aria-hidden="true"></i>
                         <i *ngIf="!isAddingToDownloadAllCart; else show_spinner1" class="fas fa-download fa-stack-1x fa-xs"
                             aria-hidden="true"></i>
                         <ng-template #show_spinner1><i class="fas fa-spinner fa-spin fa-stack-1x spinner fa-xs"
                                 aria-hidden="true"></i></ng-template> -->
 
-                        <span class="fa-stack" size="2x" style="margin: -5px -22px 0 10px" aria-label="Download all"
-                            matTooltip="Download all">
-                            <fa-icon 
-                                [icon]="faCircle" 
-                                class="fa-stack-2x" 
-                                style="scale: 1.5;right: 20px;top: 8px;">
+                        <span
+                            class="fa-stack"
+                            size="2x"
+                            style="margin: -5px -22px 0 10px"
+                            aria-label="Download all"
+                            matTooltip="Download all"
+                        >
+                            <fa-icon
+                                [icon]="faCircle"
+                                class="fa-stack-2x"
+                                style="scale: 1.5; right: 20px; top: 8px"
+                            >
                             </fa-icon>
-                            <fa-icon 
-                                *ngIf="!isAddingToDownloadAllCart; else show_spinner1" 
-                                [icon]="faDownload" 
-                                class="fa-stack-1x small" 
-                                style="top: 6px;">
+                            <fa-icon
+                                *ngIf="
+                                    !isAddingToDownloadAllCart;
+                                    else show_spinner1
+                                "
+                                [icon]="faDownload"
+                                class="fa-stack-1x small"
+                                style="top: 6px"
+                            >
                             </fa-icon>
                             <ng-template #show_spinner1>
-                                <fa-icon 
-                                    [icon]="faSpinner" 
-                                    class="fa-stack-1x small" 
-                                    style="top: 6px;" 
+                                <fa-icon
+                                    [icon]="faSpinner"
+                                    class="fa-stack-1x small"
+                                    style="top: 6px"
                                     [animation]="'spin'"
-                                    aria-hidden="true">
+                                    aria-hidden="true"
+                                >
                                 </fa-icon>
                             </ng-template>
                         </span>
                     </a>
-                    <a id="routeToDatacart" target="_blank" [routerLink]="['/datacart', 'popup']" style="display:none"></a>
+                    <a
+                        id="routeToDatacart"
+                        target="_blank"
+                        [routerLink]="['/datacart', 'popup']"
+                        style="display: none"
+                    ></a>
 
                     <!-- Add all to cart icon in public side -->
                     <span
                         class="icon-cart"
-                        style="width: 30px;"
+                        style="width: 30px"
                         (click)="toggleAllFilesInGlobalCart(files)"
-                        [ngStyle]="{'color':getAddAllToDataCartBtnColor(), 'cursor': 'pointer',}"
+                        [ngStyle]="{
+                            color: getAddAllToDataCartBtnColor(),
+                            cursor: 'pointer',
+                        }"
                         [aria-label]="cartProcessTooltip"
-                        [matTooltip]="cartProcessTooltip">
+                        [matTooltip]="cartProcessTooltip"
+                    >
                         <!-- <i class="far fa-circle fa-stack-1x fa-lg" aria-hidden="true"></i>
                         <i *ngIf="!isTogglingAllInGlobalCart; else show_spinner" class="fas fa-cart-plus fa-stack-1x fa-xs"
                             aria-hidden="true"></i>
                         <ng-template #show_spinner><i class="fas fa-spinner fa-spin fa-stack-1x spinner"
                                 aria-hidden="true"></i></ng-template> -->
 
-                        <span class="fa-stack" size="2x" style="margin: 8px -2em 0px 10px" aria-label="Add all to cart"
-                            matTooltip="Add all to cart">
-                            <fa-icon 
-                                [icon]="faCircle" 
-                                class="fa-stack-2x" 
-                                style="scale: 1.5;right: 20px;top: 8px;">
+                        <span
+                            class="fa-stack"
+                            size="2x"
+                            style="margin: 8px -2em 0px 10px"
+                            aria-label="Add all to cart"
+                            matTooltip="Add all to cart"
+                        >
+                            <fa-icon
+                                [icon]="faCircle"
+                                class="fa-stack-2x"
+                                style="scale: 1.5; right: 20px; top: 8px"
+                            >
                             </fa-icon>
-                            <fa-icon 
-                                *ngIf="!isTogglingAllInGlobalCart; else show_spinner1" 
+                            <fa-icon
+                                *ngIf="
+                                    !isTogglingAllInGlobalCart;
+                                    else show_spinner1
+                                "
                                 [icon]="faCartPlus"
-                                class="fa-stack-1x small" 
-                                style="top: 8px; left: -2px;">
+                                class="fa-stack-1x small"
+                                style="top: 8px; left: -2px"
+                            >
                             </fa-icon>
                             <ng-template #show_spinner1>
-                                <fa-icon 
-                                    [icon]="faSpinner" 
-                                    class="fa-stack-1x small" 
-                                    style="top: 8px; left: -2px;" 
+                                <fa-icon
+                                    [icon]="faSpinner"
+                                    class="fa-stack-1x small"
+                                    style="top: 8px; left: -2px"
                                     [animation]="'spin'"
-                                    aria-hidden="true">
+                                    aria-hidden="true"
+                                >
                                 </fa-icon>
                             </ng-template>
                         </span>
 
-                        <span class="w3-badge badge-notify">{{cartLength}}</span>
+                        <span class="w3-badge badge-notify">{{
+                            cartLength
+                        }}</span>
                     </span>
                 </div>
             }
 
             <div class="grow-[8] text-left pt-[13px] hidden xl:flex">
-                <span class="grey-color hidden 2xl:flex">Click on the file name below to view more
-                    details.</span>
+                <span class="grey-color hidden 2xl:flex"
+                    >Click on the file name below to view more details.</span
+                >
 
-                <span class="grey-color hidden xl:flex 2xl:hidden">Click on file for more details.</span>    
+                <span class="grey-color hidden xl:flex 2xl:hidden"
+                    >Click on file for more details.</span
+                >
             </div>
 
             <div class="search-wrapper">
-                <fa-icon 
-                    [icon]="faMagnifyingGlass" 
-                    size="sm" 
-                    data-toggle="tooltip" 
+                <fa-icon
+                    [icon]="faMagnifyingGlass"
+                    size="sm"
+                    data-toggle="tooltip"
                     title="Search on file or folder name"
-                    aria-label="Search on file or folder name">
+                    aria-label="Search on file or folder name"
+                >
                 </fa-icon>
 
-                <input 
-                    type="text" 
-                    pInputText 
-                    size="50" 
-                    placeholder="Search on file or folder name ..." 
+                <input
+                    type="text"
+                    pInputText
+                    size="50"
+                    placeholder="Search on file or folder name ..."
                     [(ngModel)]="searchText"
-                    (input)="filterTreeTable($event.target.value)">
+                    (input)="filterTreeTable($event.target.value)"
+                />
             </div>
 
-            <div class="grey-color" style="flex-grow: 2; text-align: right;padding-top: 13px;">
+            <div
+                class="grey-color"
+                style="flex-grow: 2; text-align: right; padding-top: 13px"
+            >
                 Total No. files:
-                <span 
-                    [ngStyle]="{color: fileCountColor}" 
-                    (click)="showBulkDesc = !showBulkDesc" 
-                    style="cursor:pointer">
+                <span
+                    [ngStyle]="{ color: fileCountColor }"
+                    (click)="showBulkDesc = !showBulkDesc"
+                    style="cursor: pointer"
+                >
                     {{ fileCount }}
-            
+
                     <!-- Info button -->
-                    <fa-icon 
-                        *ngIf="largeDataset" 
-                        [icon]="faCircleInfo" 
-                        data-toggle="tooltip" 
+                    <fa-icon
+                        *ngIf="largeDataset"
+                        [icon]="faCircleInfo"
+                        data-toggle="tooltip"
                         title="Large dataset"
-                        style="margin-left: 10px;" >
+                        style="margin-left: 10px"
+                    >
                     </fa-icon>
 
                     <!-- <i *ngIf="largeDataset" 
@@ -179,14 +278,25 @@
             </div>
         </div>
 
-        <div [@detailExpand]="showBulkDesc ? 'expanded' : 'collapsed'"
-            style="width: 100%; text-align: right;background-color: rgb(254, 250, 219);padding-right: 10px;overflow: hidden;"
-            *ngIf="largeDataset">
-            This dataset is very large. So we have built a special area for accessing it. See our
-            <a href="{{bulkDownloadURL}}" target="_blank">
+        <div
+            [@detailExpand]="showBulkDesc ? 'expanded' : 'collapsed'"
+            style="
+                width: 100%;
+                text-align: right;
+                background-color: rgb(254, 250, 219);
+                padding-right: 10px;
+                overflow: hidden;
+            "
+            *ngIf="largeDataset"
+        >
+            This dataset is very large. So we have built a special area for
+            accessing it. See our
+            <a href="{{ bulkDownloadURL }}" target="_blank">
                 <!-- <i class="faa faa-hand-o-right"></i> -->
                 <fa-icon [icon]="faHandPointRight" size="sm"></fa-icon>
-                <span style="text-decoration: underline; margin-left: 5px;">dedicated page</span>
+                <span style="text-decoration: underline; margin-left: 5px"
+                    >dedicated page</span
+                >
             </a>
             for downloaing large data.
         </div>
@@ -195,43 +305,59 @@
         <!-- Angular Material tree table -->
 
         <div class="mat-elevation-z4">
-            <div 
-                #scrollContainer 
+            <div
+                #scrollContainer
                 id="scrollContainer"
-                *ngIf="inBrowser && visible" 
+                *ngIf="inBrowser && visible"
                 [style.max-height.px]="tableMaxHeight"
-                class="block relative overflow-y-scroll mx-auto">
-
+                class="block relative overflow-y-scroll mx-auto"
+            >
                 <!-- Header -->
-                <div class="sticky top-0 z-10
-                            text-[16px] px-[16px] items-center h-[40px] 
-                            grid
-                            md:grid-cols-1
-                            lg:grid-cols-[1fr_max(50px,5%)_max(50px,8%)]
-                            xl:grid-cols-[1fr_max(50px,10%)_max(50px,10%)_max(50px,10%)] gap-4 bg-[#1E6BA1] text-white font-bold">
-
+                <div
+                    class="sticky top-0 z-10 text-[16px] px-[16px] items-center h-[40px] grid md:grid-cols-1 lg:grid-cols-[1fr_max(50px,5%)_max(50px,8%)] xl:grid-cols-[1fr_max(50px,10%)_max(50px,10%)_max(50px,10%)] gap-4 bg-[#1E6BA1] text-white font-bold"
+                >
                     <div class="whitespace-nowrap">
-                        <button 
-                            mat-icon-button 
-                            [disabled] = "files.length == 0"
-                            (click)="expandToLevel((searchText ? filteredFiles : files), !isExpanded, null)" 
-                            aria-label="Expand icon">
-                            <mat-icon matTooltip="Expand All" matTooltipPosition="above" class="white-icon-button">
-                                {{isExpanded? 'expand_more': 'chevron_right'}}
+                        <button
+                            mat-icon-button
+                            [disabled]="files.length == 0"
+                            (click)="
+                                expandToLevel(
+                                    searchText ? filteredFiles : files,
+                                    !isExpanded,
+                                    null
+                                )
+                            "
+                            aria-label="Expand icon"
+                        >
+                            <mat-icon
+                                matTooltip="Expand All"
+                                matTooltipPosition="above"
+                                class="white-icon-button"
+                            >
+                                {{
+                                    isExpanded ? "expand_more" : "chevron_right"
+                                }}
                             </mat-icon>
                         </button>
 
                         <span class="align-super">Name</span>
                     </div>
-                    
+
                     <!-- File Type -->
                     <div class="hidden xl:flex whitespace-nowrap text-left">
-                        <span class="align-super hidden xl:flex whitespace-nowrap">File Type</span>
-                        <span class="align-super hidden lg:flex xl:hidden">Type</span>
+                        <span
+                            class="align-super hidden xl:flex whitespace-nowrap"
+                            >File Type</span
+                        >
+                        <span class="align-super hidden lg:flex xl:hidden"
+                            >Type</span
+                        >
                     </div>
-                    
+
                     <!-- Size -->
-                    <div class="hidden xl:flex whitespace-nowrap text-right">Size</div>
+                    <div class="hidden xl:flex whitespace-nowrap text-right">
+                        Size
+                    </div>
 
                     <!-- Access -->
                     <div class="hidden lg:flex whitespace-nowrap flex-row">
@@ -240,263 +366,505 @@
                 </div>
 
                 <!-- Tree Content -->
-                <div *ngIf="files.length > 0; else emptyMessage" style="font-size: 14px;">
+                <div
+                    *ngIf="files.length > 0; else emptyMessage"
+                    style="font-size: 14px"
+                >
                     <!-- Recursive tree node template -->
-                    <ng-container *ngFor="let node of (searchText ? filteredFiles : files); let i = index">
-                        <div *ngTemplateOutlet="treeNodeTemplate; context: {$implicit: node, level: 0, index: i}"></div>
+                    <ng-container
+                        *ngFor="
+                            let node of searchText ? filteredFiles : files;
+                            let i = index
+                        "
+                    >
+                        <div
+                            *ngTemplateOutlet="
+                                treeNodeTemplate;
+                                context: { $implicit: node, level: 0, index: i }
+                            "
+                        ></div>
                     </ng-container>
                 </div>
 
                 <ng-template #emptyMessage>
-                    <div style="text-align: center; padding: 24px; color: #666; font-size: 14px;">
+                    <div
+                        style="
+                            text-align: center;
+                            padding: 24px;
+                            color: #666;
+                            font-size: 14px;
+                        "
+                    >
                         No records found
                     </div>
                 </ng-template>
 
                 <!-- Tree Node Template -->
-                <ng-template #treeNodeTemplate let-node let-level="level" let-index="index">
-                    <!-- <div class="mat-row" style="display: flex; align-items: center; background: #FFFFFF; border-bottom: 1px solid #e0e0e0; padding: 8px 12px;"> -->
+                <ng-template
+                    #treeNodeTemplate
+                    let-node
+                    let-level="level"
+                    let-index="index"
+                >
                     <div
-                        class="text-[18px] px-[16px] items-center h-auto
-                                grid
-                                md:grid-cols-1
-                                lg:grid-cols-[1fr_max(50px,5%)_max(50px,8%)]
-                                xl:grid-cols-[1fr_max(50px,10%)_max(50px,10%)_max(50px,10%)] gap-4"
-                        [ngStyle]="index === 0 ? {'margin-top': '0.5em', 'border-top': 'none'} : {'padding-top': '0.5em', 'border-top': '1px solid #e0e0e0'}">
+                        class="text-[18px] px-[16px] py-2 border-t border-solid border-[#e0e0e0] items-center h-auto grid md:grid-cols-1 lg:grid-cols-[1fr_max(50px,5%)_max(50px,8%)] xl:grid-cols-[1fr_max(50px,10%)_max(50px,10%)_max(50px,10%)] gap-4"
+                    >
 
-                        <!-- Tree toggler and checkbox -->
-                        <div style="padding-left: {{(level + 1) * 24}}px;">
-                            <button *ngIf="node && node.children?.length > 0" mat-icon-button (click)="node.isExpanded = !node.isExpanded"
-                                    [attr.aria-label]="node.isExpanded ? 'Collapse' : 'Expand'"
-                                    style="padding: 4px; min-width: 36px;">
-                                <mat-icon style="padding-top: 2px;">{{node.isExpanded? 'expand_more': 'chevron_right'}}</mat-icon>
+                    <!-- Tree toggler and checkbox -->
+                        <div [style.padding-left.px]="(level + 1) * 6" style="margin-left: -12px;">
+                            <button
+                                *ngIf="node && node.children?.length > 0"
+                                mat-icon-button
+                                (click)="node.isExpanded = !node.isExpanded"
+                                [attr.aria-label]="
+                                    node.isExpanded ? 'Collapse' : 'Expand'
+                                "
+                            >
+                                <mat-icon style="padding-top: 2px">{{
+                                    node.isExpanded
+                                        ? "expand_more"
+                                        : "chevron_right"
+                                }}</mat-icon>
                             </button>
-                            <span *ngIf="node && node.children?.length == 0" style="margin-right: 48px;"> </span>
-
-                            <!-- File Name -->
-                            <span *ngIf="node.data" 
-                                class="align-super text-[#1471AE] cursor-pointer"
-                                (click)="openDetails($event, node.data)"
-                                matTooltip="Click for more details">
-                                {{node.data.name}}
+                            <span
+                                *ngIf="node && node.children?.length == 0"
+                                style="margin-right: 48px"
+                            >
                             </span>
 
-                            <span *ngIf="!node.data" class="align-super">" "</span>
+                            <!-- File Name -->
+                            <span
+                                *ngIf="node.data"
+                                class="align-super text-[#1471AE] cursor-pointer"
+                                style="margin-left: -10px;"
+                                (click)="openDetails($event, node.data)"
+                                [matTooltip]="'File name: ' + node.data.name + '. Click for more details'"
+                            >
+                                {{ node.data.name }}
+                            </span>
+
+                            <span *ngIf="!node.data" class="align-super"
+                                >" "</span
+                            >
 
                             <!-- Arrow: only display for leaves -->
-                            <span *ngIf="node && node.children && node.children.length == 0"
-                                class="text-[#1471AE] cursor-pointer" 
+                            <span
+                                *ngIf="
+                                    node &&
+                                    node.children &&
+                                    node.children.length == 0
+                                "
+                                class="text-[#1471AE] cursor-pointer"
                                 matTooltip="Click for more details"
-                                (click)="openDetails($event, node.data)">
+                                (click)="openDetails($event, node.data)"
+                            >
                                 <mat-icon
                                     [class.amplified]="amplifyIcon(node.data)"
-                                    (mouseover)="onMouseOver($event, node.data)" 
-                                    (mouseleave)="hoverRowKey=null" >
-                                    {{rowExpanded(node.data.key) ? 'arrow_drop_down' : 'arrow_right'}}
+                                    (mouseover)="onMouseOver($event, node.data)"
+                                    (mouseleave)="hoverRowKey = null"
+                                >
+                                    {{
+                                        rowExpanded(node.data.key)
+                                            ? "arrow_drop_down"
+                                            : "arrow_right"
+                                    }}
                                 </mat-icon>
                             </span>
                         </div>
 
                         <!-- File Type -->
                         <div class="hidden xl:flex">
-                            {{mediaTypeLookup(node.data)}}
+                            {{ mediaTypeLookup(node.data) }}
                         </div>
 
                         <!-- Size -->
                         <div class="hidden xl:flex text-right">
-                            <span *ngIf="node.data">{{node.data.size || ''}}</span>
+                            <span *ngIf="node.data">{{
+                                node.data.size || ""
+                            }}</span>
                         </div>
 
                         <!-- Access -->
-                        <div class="hidden lg:flex whitespace-nowrap text-center">
-                            @if(isPublicSite) {
-                                <span *ngIf="node.data && node.data.comp && node.data.comp.downloadURL; else noFile">
-                                    <a *ngIf="node.data.comp.downloadStatus != 'downloading'"
-                                        href='{{node.data.comp.downloadURL}}' target='_blank' download="download"
+                        <div
+                            class="hidden lg:flex whitespace-nowrap text-center"
+                        >
+                            @if (isPublicSite) {
+                                <span
+                                    *ngIf="
+                                        node.data &&
+                                            node.data.comp &&
+                                            node.data.comp.downloadURL;
+                                        else noFile
+                                    "
+                                >
+                                    <a
+                                        *ngIf="
+                                            node.data.downloadStatus !=
+                                            'downloading'
+                                        "
+                                        href="{{ node.data.comp.downloadURL }}"
+                                        target="_blank"
+                                        download="download"
                                         matTooltip="Download this file"
                                         (click)="setFileDownloaded(node.data)"
                                         style="margin: auto"
-                                        [ngStyle]="{'color':getDownloadBtnColor(node.data)}"
-                                        [class.disabled]="node.data.comp.downloadStatus == 'downloading'">
-                                        <mat-icon style="vertical-align: middle;">file_download</mat-icon>
+                                        [ngStyle]="{
+                                            color: getDownloadBtnColor(
+                                                node.data
+                                            ),
+                                        }"
+                                        [class.disabled]="
+                                            node.data.downloadStatus ==
+                                            'downloading'
+                                        "
+                                    >
+                                        <mat-icon style="vertical-align: middle"
+                                            >file_download</mat-icon
+                                        >
                                     </a>
-                                    <a *ngIf="node.data.comp.downloadStatus == 'downloading'"
-                                        matTooltip="Downloading">
-                                        <mat-spinner diameter="20"></mat-spinner>
+                                    <a
+                                        *ngIf="
+                                            node.data.downloadStatus ==
+                                            'downloading'
+                                        "
+                                        matTooltip="Downloading"
+                                    >
+                                        <mat-spinner
+                                            diameter="20"
+                                        ></mat-spinner>
                                         <!-- <mat-icon class="text-[#9e9e9e]" style="vertical-align: middle;">file_download</mat-icon> -->
                                     </a>
                                 </span>
                                 <ng-template #noFile>
-                                    <span style="display: inline; margin-right: 18px; text-align: center;">&nbsp;</span>
+                                    <span
+                                        style="
+                                            display: inline;
+                                            margin-right: 18px;
+                                            text-align: center;
+                                        "
+                                        >&nbsp;</span
+                                    >
                                 </ng-template>
                                 <!-- </div> -->
 
                                 <!-- Display shopping cart icon for oublic data. Otherwise display lock icon -->
-                                <span class="indent-content" *ngIf="displayMode != 'restrict'; else RestrictedAccessPage">
-                                    <span style="padding-left:10px;" *ngIf="node.data.isInCart;else not_in_cart"
-                                        (click)="removeFromGlobalCart(node.data)">
+                                <span
+                                    class="indent-content"
+                                    *ngIf="
+                                        displayMode != 'restrict';
+                                        else RestrictedAccessPage
+                                    "
+                                >
+                                    <span
+                                        style="padding-left: 10px"
+                                        *ngIf="
+                                            node.data.isInCart;
+                                            else not_in_cart
+                                        "
+                                        (click)="
+                                            removeFromGlobalCart(node.data)
+                                        "
+                                    >
                                         <!-- <i class="faa faa-cart-plus green-cart" aria-hidden="true" data-toggle="tooltip"
                                             title="Remove from cart"></i> -->
 
-                                        <fa-icon 
-                                            [icon]="faCartPlus" 
+                                        <fa-icon
+                                            [icon]="faCartPlus"
                                             class="green-cart"
-                                            size="sm" 
+                                            size="sm"
                                             aria-hidden="true"
-                                            data-toggle="tooltip" 
-                                            title="Remove from cart">
+                                            data-toggle="tooltip"
+                                            title="Remove from cart"
+                                        >
                                         </fa-icon>
                                     </span>
-                                    <span *ngIf="node.data.isInCart" style="margin-left: 0.5em;font-size: 0.5em">
+                                    <span
+                                        *ngIf="node.data.isInCart"
+                                        style="
+                                            margin-left: 0.5em;
+                                            font-size: 0.5em;
+                                        "
+                                    >
                                         Added
                                     </span>
                                     <ng-template #not_in_cart>
-                                        <div style="padding-left:10px;" (click)="addToGlobalCart(node.data)">
+                                        <div
+                                            style="padding-left: 10px"
+                                            (click)="addToGlobalCart(node.data)"
+                                        >
                                             <!-- <i class="faa faa-cart-plus blue-cart" aria-hidden="true" data-toggle="tooltip"
                                                 title="Add to cart"></i> -->
 
-                                            <fa-icon 
-                                                [icon]="faCartPlus" 
-                                                class="blue-cart" 
-                                                size="sm" 
+                                            <fa-icon
+                                                [icon]="faCartPlus"
+                                                class="blue-cart"
+                                                size="sm"
                                                 aria-hidden="true"
-                                                data-toggle="tooltip" 
-                                                title="Add to cart">
+                                                data-toggle="tooltip"
+                                                title="Add to cart"
+                                            >
                                             </fa-icon>
                                         </div>
                                     </ng-template>
                                 </span>
                                 <ng-template #RestrictedAccessPage>
-                                    <a *ngIf="node.data && node.data.comp && !node.data.comp.downloadURL && rapWithAccessUrl" href={{accessURL}} target="_blank">
+                                    <a
+                                        *ngIf="
+                                            node.data &&
+                                            node.data.comp &&
+                                            !node.data.comp.downloadURL &&
+                                            rapWithAccessUrl
+                                        "
+                                        href="{{ accessURL }}"
+                                        target="_blank"
+                                    >
                                         <!-- <i class="faa faa-lock blue-cart"
                                             (click)="googleAnalytics(rowData.comp['accessURL'], $event, 'Request access')"
                                             aria-hidden="true" data-toggle="tooltip" title="Request access"></i> -->
 
-                                        <fa-icon 
-                                            [icon]="faLock" 
-                                            size="sm" 
-                                            (click)="googleAnalytics(node.data.comp['accessURL'], $event, 'Request access')"
+                                        <fa-icon
+                                            [icon]="faLock"
+                                            size="sm"
+                                            (click)="
+                                                googleAnalytics(
+                                                    node.data.comp['accessURL'],
+                                                    $event,
+                                                    'Request access'
+                                                )
+                                            "
                                             aria-hidden="true"
-                                            data-toggle="tooltip" 
-                                            title="Request access">
+                                            data-toggle="tooltip"
+                                            title="Request access"
+                                        >
                                         </fa-icon>
                                     </a>
-                                </ng-template>  
+                                </ng-template>
 
-                            <!-- MIDAS side -->    
+                                <!-- MIDAS side -->
                             } @else {
-                                <div *ngIf="fileManagerUrl;else space_holder">
-                                    <a href='{{fileManagerUrl}}' target='_blank' aria-label="Access file in File Manager"
-                                        matTooltip="Access file in File Manager" (click)="setFileDownloaded(node.data)">
-
-                                        <fa-icon 
-                                            [icon]="faDownload" 
-                                            [ngStyle]="{'color':getDownloadBtnColor(node.data)}"
-                                            size="sm" 
-                                            aria-hidden="true">
+                                <div *ngIf="fileManagerUrl; else space_holder">
+                                    <a
+                                        href="{{ fileManagerUrl }}"
+                                        target="_blank"
+                                        aria-label="Access file in File Manager"
+                                        matTooltip="Access file in File Manager"
+                                        (click)="setFileDownloaded(node.data)"
+                                    >
+                                        <fa-icon
+                                            [icon]="faDownload"
+                                            [ngStyle]="{
+                                                color: getDownloadBtnColor(
+                                                    node.data
+                                                ),
+                                            }"
+                                            size="sm"
+                                            aria-hidden="true"
+                                        >
                                         </fa-icon>
-                                        <span class="sr-only">Hidden text for 508 compliance</span>
+                                        <span class="sr-only"
+                                            >Hidden text for 508
+                                            compliance</span
+                                        >
                                     </a>
-                                    <a *ngIf="node.data.comp.downloadStatus == 'downloading'"
-                                        matTooltip="Downloading">
-                                        <mat-spinner diameter="20"></mat-spinner>
+                                    <a
+                                        *ngIf="
+                                            node.data.downloadStatus ==
+                                            'downloading'
+                                        "
+                                        matTooltip="Downloading"
+                                    >
+                                        <mat-spinner
+                                            diameter="20"
+                                        ></mat-spinner>
                                         <!-- <mat-icon class="text-[#9e9e9e]" style="vertical-align: middle;">file_download</mat-icon> -->
                                     </a>
-                                    <!-- <p-progressSpinner *ngIf="rowData.comp.downloadStatus == 'downloading'"
+                                    <!-- <p-progressSpinner *ngIf="rowData.downloadStatus == 'downloading'"
                                         [style]="{width: '12px', height: '12px', 'margin-right': '.5em'}"></p-progressSpinner> -->
                                 </div>
                                 <ng-template #space_holder>
-                                    <div style="padding-right: 0.4em;">&nbsp;&nbsp;</div>
+                                    <div style="padding-right: 0.4em">
+                                        &nbsp;&nbsp;
+                                    </div>
                                 </ng-template>
-                            }  
-                        </div>                       
+                            }
+                        </div>
                     </div>
 
                     <!-- EXPANDED DETAIL -->
                     <div
                         [@detailExpand3]="
-                        rowExpanded(node.data.key)
-                            ? 'expanded'
-                            : 'collapsed'
+                            rowExpanded(node.data.key)
+                                ? 'expanded'
+                                : 'collapsed'
                         "
-                        class="pl-[calc((level+1)*60px)] pr-[48px] grid grid-cols-1 w-full ">
+                        class="@container pl-[calc((level+1)*60px)] pr-[48px] grid grid-cols-1 w-full"
+                    >
 
-                        <div class="border border-solid border-gray-200 p-4 rounded-md m-6 bg-slate-100">
-                            <div class="mb-2">
-                                <div class="font-bold">
-                                    Selected: {{node.data.filetype}}
-                                </div>
-                                <div class="bg-slate-100">
-                                    {{ node.data ? node.data.name : '' }}
-                                </div>
-                            </div>
-
-                            <!-- Type & Size  -->
-                            <div class="grid grid-cols-[50%_1fr] mb-2">
-                                <!-- Type -->
+                        <div class="border border-solid border-gray-200 p-4 pt-1 rounded-md ml-16 mt-1 bg-slate-100
+                grid grid-cols-1 gap-y-3">
+                            <div class="min-w-0">
                                 <div class="mb-0">
-                                    <span class="font-bold mr-2">
-                                        Type:
-                                    </span>
-                                    <span class="font-medium bg-slate-100">
-                                        Media Type
-                                    </span>
+                                    <span class="font-bold"
+                                        >File Name:</span
+                                    >
+                                    <span class="bg-slate-100 break-all">{{
+                                        node.data ? node.data.name : ""
+                                    }}</span>
                                 </div>
-                                
-                                <!-- Size -->
-                                <div class="mb-0">
-                                    <span class="font-bold mr-2">
-                                        Size:
-                                    </span>
-                                    <span *ngIf="node.data.size" class="text-[13px] font-medium bg-slate-100">
-                                        {{node.data.size}}
-                                    </span>
-                                    <span *ngIf="!node.data.size" class="text-[13px] font-medium italic bg-slate-100">
-                                        Not Available
-                                    </span>
-                                </div>
-                            </div>
 
-                            <!-- Status and Download -->
-                            <div class="grid grid-cols-2 mb-2">
+                                <!-- Format -->
+                                <div *ngIf="node.data.comp.format">
+                                    <b>Format</b>:
+                                    {{ node.data.comp.format.description }}
+                                </div>
+
+                                <!-- Checksum -->
+                                <div *ngIf="node.data.comp.checksum">
+                                    <b>{{
+                                        node.data.comp.checksum.algorithm.tag
+                                    }}</b
+                                    >:
+                                    <span
+                                        [ngClass]="{ highlight: hashCopied }"
+                                        [@enterAnimation]
+                                        class="break-all"
+                                    >
+                                        {{ node.data.comp.checksum.hash }}
+                                    </span>
+                                    <span
+                                        id="hash-copy"
+                                        (click)="
+                                            copyToClipboard(
+                                                node.data.comp.checksum.hash
+                                            )
+                                        "
+                                        data-toggle="tooltip"
+                                        title="Copy to clipboard"
+                                    >
+                                        <fa-icon
+                                            [icon]="faCopy"
+                                            size="sm"
+                                        ></fa-icon>
+                                    </span>
+                                    <span
+                                        [@enterAnimation]
+                                        *ngIf="hashCopied"
+                                        class="badge"
+                                        style="
+                                            background-color: #f0f0f0;
+                                            margin-left: 0.5em;
+                                            color: black;
+                                        "
+                                    >
+                                        Hash copied to clipboard
+                                    </span>
+                                </div>
+
+                                <!-- File path -->
+                                <div *ngIf="node.data.comp.filepath">
+                                    <b>File path</b>:
+                                    <span class="break-all"> {{ node.data.comp.filepath }}</span>
+                                </div>
+
+                                <span>
+                                    <span
+                                        *ngIf="
+                                            node.data.filetype ==
+                                            'nrdp:DataFile'
+                                        "
+                                        >Selected File</span
+                                    >
+                                    <span
+                                        *ngIf="
+                                            node.data.filetype ==
+                                            'nrdp:ChecksumFile'
+                                        "
+                                        >Selected Checksum File</span
+                                    >
+                                    <span
+                                        *ngIf="
+                                            node.data.filetype ==
+                                            'nrdp:Subcollection'
+                                        "
+                                        >Selected SubCollection</span
+                                    >
+                                </span>
+
+                                <!-- Type & Size -->
+                                <div class="grid grid-cols-[50%_1fr] mb-0">
+                                    <div class="mb-0">
+                                        <span class="font-bold mr-2"
+                                            >Type:</span
+                                        >
+                                        <span
+                                            class="font-medium bg-slate-100"
+                                            >{{
+                                                mediaTypeLookup(node.data)
+                                            }}</span
+                                        >
+                                    </div>
+                                    <div class="mb-0">
+                                        <span class="font-bold mr-2"
+                                            >Size:</span
+                                        >
+                                        <span
+                                            *ngIf="node.data.size"
+                                            class="text-[13px] font-medium bg-slate-100"
+                                            >{{ node.data.size }}</span
+                                        >
+                                        <span
+                                            *ngIf="!node.data.size"
+                                            class="text-[13px] font-medium italic bg-slate-100"
+                                            >Not Available</span
+                                        >
+                                    </div>
+                                </div>
+
                                 <!-- Status -->
                                 <div class="mb-0">
-                                    <span class="font-bold mr-2">
-                                        Download Status:
-                                    </span>
-                                    <span *ngIf="node.data && node.data.comp" class="font-medium bg-slate-100">
-                                        {{ node.data.comp.downloadStatus }}
+                                    <span class="font-bold mr-2"
+                                        >Download Status:</span
+                                    >
+                                    <span
+                                        *ngIf="node.data && node.data.comp"
+                                        class="font-medium bg-slate-100"
+                                    >
+                                        @if(node.data.downloadStatus) {
+                                             {{node.data.downloadStatus}} 
+                                        } @else { None } 
                                     </span>
                                 </div>
 
-                                <div *ngIf="node.data && node.data.comp">
-                                    <a *ngIf="node.data.comp?.downloadStatus != 'downloading'"
-                                        href='{{node.data.comp.downloadURL}}' target='_blank' download="download"
-                                        matTooltip="Download this file"
-                                        (click)="setFileDownloaded(node.data)"
-                                        style="margin: auto"
-                                        [ngStyle]="{'color': downloadIconColor(node.data.comp.downloadStatus)}"
-                                        [class.disabled]="node.data.comp.downloadStatus == 'downloading'">
-                                        <mat-icon style="vertical-align: middle;">file_download</mat-icon>
-                                    </a>
-                                    <a *ngIf="node.data.comp?.downloadStatus == 'downloading'"
-                                        matTooltip="Downloading">
-                                        <mat-icon class="text-[#9e9e9e]" style="vertical-align: middle;">file_download</mat-icon>
-                                    </a>
-                                </div>
-                            </div>
-
-                            <!-- Description -->
-                            <div class="my-2">
-                                <div class="font-bold">
-                                    Description:
-                                </div>
-                                <div class="bg-[var(--nist-green-lighter)] p-3 bg-[#c1e7ff]" style="border: 1px solid lightgrey; border-radius: 5px;">
-                                    <div *ngIf="node.data && node.data.comp && node.data.comp.description" class="text-[13px] font-medium">
-                                        {{ node.data.comp.description }}
-                                    </div>
-                                    <div *ngIf="node.data && node.data.comp && !node.data.comp.description" class="text-[13px] font-medium italic">
-                                        No Description Available
+                                <!-- Description -->
+                                <div class="my-0">
+                                    <div class="font-bold">Description:</div>
+                                    <div
+                                        class="bg-[#c1e7ff] p-3"
+                                        style="
+                                            border: 1px solid lightgrey;
+                                            border-radius: 5px;
+                                        "
+                                    >
+                                        <div
+                                            *ngIf="
+                                                node.data &&
+                                                node.data.comp &&
+                                                node.data.comp.description
+                                            "
+                                            class="text-[13px] font-medium"
+                                        >
+                                            {{ node.data.comp.description }}
+                                        </div>
+                                        <div
+                                            *ngIf="
+                                                node.data &&
+                                                node.data.comp &&
+                                                !node.data.comp.description
+                                            "
+                                            class="text-[13px] font-medium italic"
+                                        >
+                                            No Description Available
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -504,38 +872,71 @@
                     </div>
 
                     <!-- Children nodes -->
-                    <div class="rounded-sm" *ngIf="node.isExpanded && node.children?.length > 0" >
-                        <ng-container *ngFor="let child of node.children; let j = index">
-                            <div *ngTemplateOutlet="treeNodeTemplate; context: {$implicit: child, level: level + 1, index: j}"></div>
+                    <div
+                        class="rounded-sm"
+                        *ngIf="node.isExpanded && node.children?.length > 0"
+                    >
+                        <ng-container
+                            *ngFor="let child of node.children; let j = index"
+                        >
+                            <div
+                                *ngTemplateOutlet="
+                                    treeNodeTemplate;
+                                    context: {
+                                        $implicit: child,
+                                        level: level + 1,
+                                        index: j,
+                                    }
+                                "
+                            ></div>
                         </ng-container>
                     </div>
                 </ng-template>
                 <!-- </div> -->
             </div>
-            
+
             <!-- The Resizer Handle Bar -->
             <div
                 (mousedown)="startResize($event)"
                 class="h-5 w-full bg-gray-100 border border-gray-200 border-t-0 rounded-b-md cursor-ns-resize flex items-center justify-between px-2 hover:bg-gray-200 active:bg-blue-200 transition-colors group"
             >
-                <span *ngIf="showDragBar || isOverflowing" class="flex-1 text-center">Scroll or drag this bar to see more...</span>
-                <div *ngIf="showDragBar || isOverflowing" class="flex space-x-2">
+                <span
+                    *ngIf="showDragBar || isOverflowing"
+                    class="flex-1 text-center"
+                    >Scroll or drag this bar to see more...</span
+                >
+                <div
+                    *ngIf="showDragBar || isOverflowing"
+                    class="flex space-x-2"
+                >
                     <!-- Expand to full height button -->
-                    <button mat-icon-button
-                            [disabled]="isFullHeight() || (naturalHeight !== null && naturalHeight < DEFAULT_HEIGHT)"
-                            (click)="expandToFullHeight()"
-                            matTooltip="Expand to full height">
+                    <button
+                        mat-icon-button
+                        [disabled]="
+                            isFullHeight() ||
+                            (naturalHeight !== null &&
+                                naturalHeight < DEFAULT_HEIGHT)
+                        "
+                        (click)="expandToFullHeight()"
+                        matTooltip="Expand to full height"
+                    >
                         <mat-icon>fullscreen</mat-icon>
                     </button>
                     <!-- Set to default height (400px) button -->
-                    <button mat-icon-button
-                            [disabled]="isDefaultHeight() || (naturalHeight !== null && naturalHeight < DEFAULT_HEIGHT)"
-                            (click)="setToDefaultHeight()"
-                            matTooltip="Set to default height">
+                    <button
+                        mat-icon-button
+                        [disabled]="
+                            isDefaultHeight() ||
+                            (naturalHeight !== null &&
+                                naturalHeight < DEFAULT_HEIGHT)
+                        "
+                        (click)="setToDefaultHeight()"
+                        matTooltip="Set to default height"
+                    >
                         <mat-icon>fullscreen_exit</mat-icon>
                     </button>
                 </div>
-            </div>             
+            </div>
         </div>
     </div>
 
@@ -550,5 +951,3 @@
 
     <ng-content select=".controls"></ng-content>
 </div>
-    
-    

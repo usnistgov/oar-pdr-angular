@@ -87,9 +87,10 @@ export class VisithomeEditComponent implements OnInit {
      *   Once user types in the description edit box, trim leading and ending
      *   white spaces
      */
-    onURLChange(event: any) {
+    onURLChange(value: string) {
         // this.inputValue[this.field] = event;
-        this.currentValueChanged = this.originalURL != this.visitHomeURL;
+        console.log("ngModelChange:", JSON.stringify(value));
+        this.currentValueChanged = this.originalURL != value;
 
         // if (this.currentValueChanged) {
         //     this.dataChangedOutput.emit({

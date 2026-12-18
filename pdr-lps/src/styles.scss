@@ -532,3 +532,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .general-help-content li {
     margin-bottom: 0.25em;
 }
+
+.break-all {
+    overflow-wrap: anywhere;
+}

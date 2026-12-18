@@ -793,21 +793,21 @@ export class TreetableComponent implements OnInit, OnChanges, AfterViewInit {
    */
   setFileDownloaded(rowData: any) {
     // Google Analytics code to track download event
-    if (rowData && rowData.cartItem && rowData.cartItem.downloadURL) {
+    if (rowData && rowData.downloadURL) {
       this.gaService.gaTrackEvent(
         "download",
         undefined,
         rowData.ediid,
-        rowData.cartItem.downloadURL,
+        rowData.downloadURL,
       );
     }
 
     rowData.downloadStatus = DownloadStatus.DOWNLOADED;
 
-    if (rowData && rowData.cartItem) {
+    if (rowData) {
       this.dataCart?.setDownloadStatus(
-        rowData.cartItem.resId,
-        rowData.cartItem.filePath,
+        rowData.resId,
+        rowData.filePath,
         rowData.downloadStatus,
         true,
       );

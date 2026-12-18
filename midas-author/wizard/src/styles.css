@@ -156,3 +156,7 @@
 .sidebar-content li {
     margin-bottom: 0.25em;
 }
+
+.break-all {
+    overflow-wrap: anywhere;
+}

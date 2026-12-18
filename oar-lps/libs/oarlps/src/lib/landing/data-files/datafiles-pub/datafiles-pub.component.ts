@@ -524,7 +524,7 @@ export class DatafilesPubComponent {
    * Update treenode's downloadStatus and isInCart properties from a given datacart
    * @param nodes Treenodes to be updated
    * @param dc Datacart to update the treenodes
-   * @returns if all treenodes are in the datacart
+   * @returns if all treenodes are in the datacart and if all files downloaded
    */
   _updateNodesFromCart(nodes: TreeNode[], dc: DataCart): boolean[] {
     let allIn: boolean = true; // whether all files are in the cart
@@ -1115,11 +1115,13 @@ export class DatafilesPubComponent {
     this.dlStatus.emit("downloading"); // for reseting metrics refresh flag
     this.dlStatus.emit("downloaded"); // trigger metrics refresh
 
+    rowData.downloadStatus = DownloadStatus.DOWNLOADED;
+
     if (this.globalDataCart) {
       this.globalDataCart.restore();
       this.globalDataCart.setDownloadStatus(
         this.record.ediid,
-        rowData.comp.filepath,
+        rowData.comp.filepath
       );
     }
   }
@@ -1138,7 +1140,7 @@ export class DatafilesPubComponent {
    */
   getDownloadBtnColor(rowData: any) {
     if (rowData.downloadStatus == DownloadStatus.DOWNLOADED)
-      return "var(--nist-green-dark)";
+      return "var(--nist-green-light)";
 
     return "var(--science-theme-background-dark)";
   }
